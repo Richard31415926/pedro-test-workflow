@@ -1,0 +1,193 @@
+<svg width="1800" height="2550" viewBox="0 0 1800 2550" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .title { font: 700 42px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #13363d; }
+      .subtitle { font: 500 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #446267; }
+      .heading { font: 700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #13363d; }
+      .text { font: 500 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #183940; }
+      .note { font: 500 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #426066; }
+      .box { stroke: #2f5f66; stroke-width: 3; rx: 18; ry: 18; }
+      .arrow { stroke: #2f5f66; stroke-width: 4; fill: none; marker-end: url(#arrowhead); }
+      .branch { stroke: #2f5f66; stroke-width: 3; fill: none; }
+      .label { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #2f5f66; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <polygon points="0 0, 10 4, 0 8" fill="#2f5f66" />
+    </marker>
+  </defs>
+
+  <rect width="1800" height="2550" fill="#f8f4ea" />
+
+  <text x="900" y="65" text-anchor="middle" class="title">PEDro Workflow Automation - Business Flow</text>
+  <text x="900" y="105" text-anchor="middle" class="subtitle">Current live logic in the app</text>
+
+  <rect x="80" y="140" width="1640" height="95" class="box" fill="#e7f3ef" />
+  <text x="900" y="177" text-anchor="middle" class="heading">Current email mode</text>
+  <text x="900" y="210" text-anchor="middle" class="text">Candidate-facing emails and admin reminders are sent by Resend to richardyi271314@gmail.com for manual forwarding.</text>
+
+  <rect x="580" y="290" width="640" height="88" class="box" fill="#ffffff" />
+  <text x="900" y="326" text-anchor="middle" class="heading">1. Staff sends the first-test link</text>
+  <text x="900" y="355" text-anchor="middle" class="text">The candidate receives a PEDro web link by email.</text>
+
+  <path d="M900 378 L900 430" class="arrow" />
+
+  <rect x="580" y="440" width="640" height="88" class="box" fill="#ffffff" />
+  <text x="900" y="476" text-anchor="middle" class="heading">2. Candidate opens the PEDro page</text>
+  <text x="900" y="505" text-anchor="middle" class="text">The workflow starts inside the web app instead of email replies.</text>
+
+  <path d="M900 528 L900 580" class="arrow" />
+
+  <rect x="580" y="590" width="640" height="88" class="box" fill="#ffffff" />
+  <text x="900" y="626" text-anchor="middle" class="heading">3. Candidate completes pre-test registration</text>
+  <text x="900" y="655" text-anchor="middle" class="text">Basic registration data is saved in PostgreSQL.</text>
+
+  <path d="M900 678 L900 730" class="arrow" />
+
+  <rect x="580" y="740" width="640" height="88" class="box" fill="#ffffff" />
+  <text x="900" y="776" text-anchor="middle" class="heading">4. Candidate completes the online test</text>
+  <text x="900" y="805" text-anchor="middle" class="text">The system stores all answers directly in the database.</text>
+
+  <path d="M900 828 L900 880" class="arrow" />
+
+  <rect x="580" y="890" width="640" height="88" class="box" fill="#dff0ff" />
+  <text x="900" y="926" text-anchor="middle" class="heading">5. System scores the attempt automatically</text>
+  <text x="900" y="955" text-anchor="middle" class="text">The result is classified as 0-5, 6-10, or 11+ errors.</text>
+
+  <path d="M900 978 L900 1035" class="branch" />
+  <path d="M900 1035 L280 1035" class="branch" />
+  <path d="M900 1035 L900 1080" class="branch" />
+  <path d="M900 1035 L1520 1035" class="branch" />
+  <path d="M280 1035 L280 1080" class="arrow" />
+  <path d="M900 1035 L900 1080" class="arrow" />
+  <path d="M1520 1035 L1520 1080" class="arrow" />
+
+  <text x="280" y="1012" text-anchor="middle" class="label">0-5 errors</text>
+  <text x="900" y="1012" text-anchor="middle" class="label">6-10 errors</text>
+  <text x="1520" y="1012" text-anchor="middle" class="label">11+ errors</text>
+
+  <rect x="90" y="1090" width="380" height="78" class="box" fill="#e6f5e8" />
+  <text x="280" y="1124" text-anchor="middle" class="heading">6A. Candidate passes directly</text>
+  <text x="280" y="1151" text-anchor="middle" class="text">The attempt enters the pass path immediately.</text>
+
+  <path d="M280 1168 L280 1215" class="arrow" />
+
+  <rect x="90" y="1225" width="380" height="78" class="box" fill="#e6f5e8" />
+  <text x="280" y="1259" text-anchor="middle" class="heading">7A. System generates the certificate</text>
+  <text x="280" y="1286" text-anchor="middle" class="text">A certificate PDF and database record are created.</text>
+
+  <path d="M280 1303 L280 1350" class="arrow" />
+
+  <rect x="90" y="1360" width="380" height="78" class="box" fill="#e6f5e8" />
+  <text x="280" y="1394" text-anchor="middle" class="heading">8A. System creates a pass email draft</text>
+  <text x="280" y="1421" text-anchor="middle" class="text">The draft appears in the admin email review queue.</text>
+
+  <path d="M280 1438 L280 1485" class="arrow" />
+
+  <rect x="90" y="1495" width="380" height="78" class="box" fill="#e6f5e8" />
+  <text x="280" y="1529" text-anchor="middle" class="heading">9A. Admin reminder email is sent</text>
+  <text x="280" y="1556" text-anchor="middle" class="text">Staff are told that a candidate email draft needs action.</text>
+
+  <path d="M280 1573 L280 1620" class="arrow" />
+
+  <rect x="90" y="1630" width="380" height="90" class="box" fill="#e6f5e8" />
+  <text x="280" y="1665" text-anchor="middle" class="heading">10A. Admin approves and sends</text>
+  <text x="280" y="1694" text-anchor="middle" class="text">Resend sends the message to Richard for manual forwarding.</text>
+
+  <path d="M280 1720 L280 1765" class="arrow" />
+
+  <rect x="90" y="1775" width="380" height="90" class="box" fill="#e6f5e8" />
+  <text x="280" y="1810" text-anchor="middle" class="heading">11A. Candidate receives the pass outcome</text>
+  <text x="280" y="1839" text-anchor="middle" class="text">The email can include the internal volunteer application link.</text>
+
+  <rect x="710" y="1090" width="380" height="78" class="box" fill="#fff1d8" />
+  <text x="900" y="1124" text-anchor="middle" class="heading">6B. System creates a follow-up request</text>
+  <text x="900" y="1151" text-anchor="middle" class="text">The candidate does not pass immediately.</text>
+
+  <path d="M900 1168 L900 1215" class="arrow" />
+
+  <rect x="710" y="1225" width="380" height="78" class="box" fill="#fff1d8" />
+  <text x="900" y="1259" text-anchor="middle" class="heading">7B. System creates a follow-up draft</text>
+  <text x="900" y="1286" text-anchor="middle" class="text">The draft contains a justification link for this attempt.</text>
+
+  <path d="M900 1303 L900 1350" class="arrow" />
+
+  <rect x="710" y="1360" width="380" height="78" class="box" fill="#fff1d8" />
+  <text x="900" y="1394" text-anchor="middle" class="heading">8B. Admin reminder email is sent</text>
+  <text x="900" y="1421" text-anchor="middle" class="text">Staff are told that a follow-up draft is ready.</text>
+
+  <path d="M900 1438 L900 1485" class="arrow" />
+
+  <rect x="710" y="1495" width="380" height="90" class="box" fill="#fff1d8" />
+  <text x="900" y="1530" text-anchor="middle" class="heading">9B. Candidate opens the follow-up link</text>
+  <text x="900" y="1559" text-anchor="middle" class="text">The page shows only the items answered incorrectly.</text>
+
+  <path d="M900 1585 L900 1632" class="arrow" />
+
+  <rect x="710" y="1642" width="380" height="90" class="box" fill="#fff1d8" />
+  <text x="900" y="1677" text-anchor="middle" class="heading">10B. Candidate submits item-by-item responses</text>
+  <text x="900" y="1706" text-anchor="middle" class="text">The system saves one response for each wrong item.</text>
+
+  <path d="M900 1732 L900 1779" class="arrow" />
+
+  <rect x="710" y="1789" width="380" height="90" class="box" fill="#fff1d8" />
+  <text x="900" y="1824" text-anchor="middle" class="heading">11B. Admin reviews the justification responses</text>
+  <text x="900" y="1853" text-anchor="middle" class="text">If approved, the case returns to the pass path.</text>
+
+  <rect x="1330" y="1090" width="380" height="78" class="box" fill="#ffe3de" />
+  <text x="1520" y="1124" text-anchor="middle" class="heading">6C. System marks the attempt as failed</text>
+  <text x="1520" y="1151" text-anchor="middle" class="text">The candidate is not passed on this attempt.</text>
+
+  <path d="M1520 1168 L1520 1215" class="arrow" />
+
+  <rect x="1330" y="1225" width="380" height="78" class="box" fill="#ffe3de" />
+  <text x="1520" y="1259" text-anchor="middle" class="heading">7C. System creates a second-test draft</text>
+  <text x="1520" y="1286" text-anchor="middle" class="text">The draft contains the stable second-test link.</text>
+
+  <path d="M1520 1303 L1520 1350" class="arrow" />
+
+  <rect x="1330" y="1360" width="380" height="78" class="box" fill="#ffe3de" />
+  <text x="1520" y="1394" text-anchor="middle" class="heading">8C. Admin reminder email is sent</text>
+  <text x="1520" y="1421" text-anchor="middle" class="text">Staff are told that a second-test draft is ready.</text>
+
+  <path d="M1520 1438 L1520 1485" class="arrow" />
+
+  <rect x="1330" y="1495" width="380" height="90" class="box" fill="#ffe3de" />
+  <text x="1520" y="1530" text-anchor="middle" class="heading">9C. Candidate opens the second-test link</text>
+  <text x="1520" y="1559" text-anchor="middle" class="text">The second attempt is completed in the same web workflow.</text>
+
+  <path d="M1520 1585 L1520 1632" class="arrow" />
+
+  <rect x="1330" y="1642" width="380" height="90" class="box" fill="#ffe3de" />
+  <text x="1520" y="1677" text-anchor="middle" class="heading">10C. System scores the second attempt</text>
+  <text x="1520" y="1706" text-anchor="middle" class="text">The result again follows the 0-5, 6-10, or 11+ rules.</text>
+
+  <path d="M1520 1732 L1520 1779" class="arrow" />
+
+  <rect x="1330" y="1789" width="380" height="90" class="box" fill="#ffe3de" />
+  <text x="1520" y="1824" text-anchor="middle" class="heading">11C. Full attempt history is preserved</text>
+  <text x="1520" y="1853" text-anchor="middle" class="text">The second attempt is stored separately from the first attempt.</text>
+
+  <path d="M280 1865 L280 1935" class="branch" />
+  <path d="M280 1935 L900 1935" class="branch" />
+  <path d="M900 1879 L900 1935" class="branch" />
+  <path d="M900 1935 L900 1990" class="arrow" />
+
+  <rect x="500" y="2000" width="800" height="88" class="box" fill="#edf5ff" />
+  <text x="900" y="2036" text-anchor="middle" class="heading">12. Passed candidates can open the volunteer link</text>
+  <text x="900" y="2065" text-anchor="middle" class="text">This internal form replaces the old REDCap rater-network sign-up page.</text>
+
+  <path d="M900 2088 L900 2140" class="arrow" />
+
+  <rect x="500" y="2150" width="800" height="88" class="box" fill="#edf5ff" />
+  <text x="900" y="2186" text-anchor="middle" class="heading">13. Volunteer data is stored in PostgreSQL</text>
+  <text x="900" y="2215" text-anchor="middle" class="text">The admin interface can already review the submitted volunteer applications.</text>
+
+  <path d="M900 2238 L900 2290" class="arrow" />
+
+  <rect x="500" y="2300" width="800" height="104" class="box" fill="#fff7e3" />
+  <text x="900" y="2337" text-anchor="middle" class="heading">14. FileMaker sync is prepared but not live</text>
+  <text x="900" y="2366" text-anchor="middle" class="text">The code can create a FileMaker session and record, but live access details are still missing.</text>
+
+  <rect x="140" y="2445" width="1520" height="70" class="box" fill="#d9ece6" />
+  <text x="900" y="2488" text-anchor="middle" class="text">Core workflow automation is working now; the remaining external dependency is live FileMaker write-back and final institutional email setup.</text>
+</svg>

@@ -1,0 +1,31 @@
+node_modules
+.next
+.env
+.env.local
+dist
+coverage
+.DS_Store
+~$*
+*.tsbuildinfo
+test-results
+storage
+public/email-assets
+public/reference-materials
+OneDrive_1_01-05-2026
+Portuguese accuracy test 2
+docs/PEDro-Teacher-Testing-Manual.docx
+docs/PEDro-Teacher-Testing-Manual.pdf
+docs/PEDro-Teacher-Testing-Manual.docx.png
+docs/teacher-testing-manual-public.html
+English test 1.zip
+English test 1 .zip
+English_accuracytest2.zip
+Portuguese accuracy test 2.zip
+File to check PEDro accuracy tests_English.xlsx
+File to check PEDro accuracy tests_Portuguese.xlsx
+PEDro Workflow feedback.docx
+Rater application form feedback.docx
+email answers.png
+email messages for accuracy test results.docx
+PEDro training certificate template final.docx
+PEDro_scale.pdf

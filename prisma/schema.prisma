@@ -1,0 +1,455 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  STAFF
+}
+
+enum TestAttemptType {
+  FIRST_TEST
+  SECOND_TEST
+}
+
+enum YesNoAnswer {
+  YES
+  NO
+}
+
+enum InvitationStatus {
+  ACTIVE
+  USED
+  EXPIRED
+  REVOKED
+}
+
+enum AttemptStatus {
+  INVITED
+  SUBMITTED
+  SCORED
+  FOLLOW_UP_PENDING
+  FOLLOW_UP_SUBMITTED
+  FOLLOW_UP_REJECTED
+  READY_FOR_CERTIFICATE
+  PASSED
+  FAILED
+}
+
+enum ResultBand {
+  ZERO_TO_FIVE
+  SIX_TO_TEN
+  ELEVEN_PLUS
+}
+
+enum EmailStatus {
+  DRAFT
+  APPROVED
+  SENT
+  FAILED
+}
+
+enum FollowUpStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum WorkflowActorType {
+  SYSTEM
+  ADMIN
+  CANDIDATE
+}
+
+enum CandidateProfileStatus {
+  REGISTERED
+  CONTACT_PENDING
+  ACTIVE
+  ARCHIVED
+}
+
+enum VolunteerInvitationStatus {
+  ACTIVE
+  SUBMITTED
+  EXPIRED
+  REVOKED
+}
+
+enum FileMakerSyncStatus {
+  NOT_CONFIGURED
+  PENDING
+  SYNCED
+  FAILED
+}
+
+model Admin {
+  id                    String            @id @default(cuid())
+  email                 String            @unique
+  passwordHash          String            @map("password_hash")
+  fullName              String            @map("full_name")
+  role                  AdminRole         @default(STAFF)
+  isActive              Boolean           @default(true) @map("is_active")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+  createdTestVersions   TestVersion[]     @relation("TestVersionCreator")
+  createdInvitations    Invitation[]      @relation("InvitationCreator")
+  createdEmailTemplates EmailTemplate[]   @relation("EmailTemplateCreator")
+  approvedEmails        EmailMessage[]    @relation("EmailApprover")
+  reviewedFollowUps     FollowUpRequest[] @relation("FollowUpReviewer")
+  systemSettings        SystemSetting[]
+
+  @@map("admins")
+}
+
+model Candidate {
+  id                String          @id @default(cuid())
+  fullName          String          @map("full_name")
+  email             String          @unique
+  preferredLanguage String?         @map("preferred_language")
+  country           String?
+  notes             String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  profile           CandidateProfile?
+  invitations       Invitation[]
+  attempts          TestAttempt[]
+  emails            EmailMessage[]
+  certificates      Certificate[]
+  volunteerInvites  VolunteerInvitation[]
+  volunteerApps     VolunteerApplication[]
+  workflowEvents    WorkflowEvent[]
+
+  @@index([fullName])
+  @@map("candidates")
+}
+
+model CandidateProfile {
+  id                String                 @id @default(cuid())
+  candidateId       String                 @unique @map("candidate_id")
+  organisation      String?
+  roleTitle         String?                @map("role_title")
+  selfReportedFreeTraining Boolean         @default(false) @map("self_reported_free_training")
+  wantsToVolunteer  Boolean                @default(true) @map("wants_to_volunteer")
+  consentToContact  Boolean                @default(false) @map("consent_to_contact")
+  status            CandidateProfileStatus @default(REGISTERED)
+  submittedAt       DateTime               @default(now()) @map("submitted_at")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  candidate         Candidate              @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([status, submittedAt])
+  @@index([wantsToVolunteer, submittedAt])
+  @@map("candidate_profiles")
+}
+
+model TestVersion {
+  id               String          @id @default(cuid())
+  name             String
+  language         String
+  attemptType      TestAttemptType @map("attempt_type")
+  description      String?
+  isActive         Boolean         @default(true) @map("is_active")
+  createdByAdminId String          @map("created_by_admin_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  createdByAdmin   Admin           @relation("TestVersionCreator", fields: [createdByAdminId], references: [id])
+  papers           TestPaper[]
+  items            TestItem[]
+  invitations      Invitation[]
+  attempts         TestAttempt[]
+
+  @@index([attemptType, isActive])
+  @@map("test_versions")
+}
+
+model TestPaper {
+  id             String          @id @default(cuid())
+  testVersionId  String          @map("test_version_id")
+  paperCode      String          @map("paper_code")
+  displayName    String          @map("display_name")
+  referenceUrl   String?         @map("reference_url")
+  sortOrder      Int             @map("sort_order")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  testVersion    TestVersion     @relation(fields: [testVersionId], references: [id], onDelete: Cascade)
+  items          TestItem[]
+  attemptAnswers AttemptAnswer[]
+
+  @@unique([testVersionId, paperCode])
+  @@map("test_papers")
+}
+
+model TestItem {
+  id                String      @id @default(cuid())
+  testVersionId     String      @map("test_version_id")
+  testPaperId       String      @map("test_paper_id")
+  itemNumber        Int         @map("item_number")
+  correctAnswer     YesNoAnswer @map("correct_answer")
+  justificationText String      @map("justification_text")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  testVersion       TestVersion @relation(fields: [testVersionId], references: [id], onDelete: Cascade)
+  testPaper         TestPaper   @relation(fields: [testPaperId], references: [id], onDelete: Cascade)
+
+  @@unique([testPaperId, itemNumber])
+  @@index([testVersionId])
+  @@map("test_items")
+}
+
+model Invitation {
+  id               String           @id @default(cuid())
+  candidateId      String           @map("candidate_id")
+  testVersionId    String           @map("test_version_id")
+  attemptNumber    Int              @map("attempt_number")
+  token            String           @unique
+  status           InvitationStatus @default(ACTIVE)
+  expiresAt        DateTime?        @map("expires_at")
+  sentAt           DateTime?        @map("sent_at")
+  createdByAdminId String           @map("created_by_admin_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  candidate        Candidate        @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  testVersion      TestVersion      @relation(fields: [testVersionId], references: [id], onDelete: Cascade)
+  createdByAdmin   Admin            @relation("InvitationCreator", fields: [createdByAdminId], references: [id])
+  attempts         TestAttempt[]
+
+  @@index([candidateId, status])
+  @@map("invitations")
+}
+
+model TestAttempt {
+  id                String            @id @default(cuid())
+  candidateId       String            @map("candidate_id")
+  testVersionId     String            @map("test_version_id")
+  invitationId      String?           @map("invitation_id")
+  parentAttemptId   String?           @map("parent_attempt_id")
+  attemptNumber     Int               @map("attempt_number")
+  status            AttemptStatus     @default(INVITED)
+  submittedAt       DateTime?         @map("submitted_at")
+  scoredAt          DateTime?         @map("scored_at")
+  totalErrors       Int?              @map("total_errors")
+  resultBand        ResultBand?       @map("result_band")
+  followUpRequired  Boolean           @default(false) @map("follow_up_required")
+  certificateIssued Boolean           @default(false) @map("certificate_issued")
+  secondTestReminderSentAt DateTime?  @map("second_test_reminder_sent_at")
+  secondTestReminderCount  Int        @default(0) @map("second_test_reminder_count")
+  secondTestRequestToken   String?    @unique @map("second_test_request_token")
+  secondTestRequestedAt    DateTime?  @map("second_test_requested_at")
+  certificateId     String?           @unique @map("certificate_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  candidate         Candidate         @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  testVersion       TestVersion       @relation(fields: [testVersionId], references: [id], onDelete: Cascade)
+  invitation        Invitation?       @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  parentAttempt     TestAttempt?      @relation("AttemptHierarchy", fields: [parentAttemptId], references: [id], onDelete: SetNull)
+  childAttempts     TestAttempt[]     @relation("AttemptHierarchy")
+  answers           AttemptAnswer[]
+  emailMessages     EmailMessage[]
+  followUpRequests  FollowUpRequest[]
+  volunteerInvites  VolunteerInvitation[] @relation("VolunteerInvitationSourceAttempt")
+  workflowEvents    WorkflowEvent[]
+  issuedCertificate Certificate?      @relation("AttemptCertificate")
+
+  @@unique([candidateId, attemptNumber])
+  @@index([status, resultBand])
+  @@map("test_attempts")
+}
+
+model VolunteerInvitation {
+  id              String                    @id @default(cuid())
+  candidateId     String                    @map("candidate_id")
+  sourceAttemptId String?                   @map("source_attempt_id")
+  token           String                    @unique
+  status          VolunteerInvitationStatus @default(ACTIVE)
+  submittedAt     DateTime?                 @map("submitted_at")
+  expiresAt       DateTime?                 @map("expires_at")
+  optedOutAt      DateTime?                 @map("opted_out_at")
+  reminderSentAt  DateTime?                 @map("reminder_sent_at")
+  reminderCount   Int                       @default(0) @map("reminder_count")
+  createdAt       DateTime                  @default(now()) @map("created_at")
+  updatedAt       DateTime                  @updatedAt @map("updated_at")
+  candidate       Candidate                 @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  sourceAttempt   TestAttempt?              @relation("VolunteerInvitationSourceAttempt", fields: [sourceAttemptId], references: [id], onDelete: SetNull)
+  application     VolunteerApplication?
+
+  @@unique([candidateId])
+  @@index([status, createdAt])
+  @@map("volunteer_invitations")
+}
+
+model VolunteerApplication {
+  id                      String             @id @default(cuid())
+  volunteerInvitationId   String             @unique @map("volunteer_invitation_id")
+  candidateId             String             @map("candidate_id")
+  firstName               String             @map("first_name")
+  lastName                String             @map("last_name")
+  email                   String
+  country                 String
+  positionSelections      Json               @map("position_selections")
+  positionOther           String?            @map("position_other")
+  discoverySelections     Json               @map("discovery_selections")
+  discoveryOther          String?            @map("discovery_other")
+  articlesPerMonth        Int                @map("articles_per_month")
+  areaPreferences         Json               @map("area_preferences")
+  areaOther               String?            @map("area_other")
+  trainingProgramLanguage String             @map("training_program_language")
+  hasAdditionalLanguages  Boolean            @map("has_additional_languages")
+  additionalLanguages     String?            @map("additional_languages")
+  fileMakerSyncStatus     FileMakerSyncStatus @default(NOT_CONFIGURED) @map("filemaker_sync_status")
+  fileMakerRecordId       String?            @map("filemaker_record_id")
+  fileMakerPayload        Json?              @map("filemaker_payload")
+  fileMakerError          String?            @map("filemaker_error")
+  fileMakerSyncedAt       DateTime?          @map("filemaker_synced_at")
+  submittedAt             DateTime           @default(now()) @map("submitted_at")
+  createdAt               DateTime           @default(now()) @map("created_at")
+  updatedAt               DateTime           @updatedAt @map("updated_at")
+  volunteerInvitation     VolunteerInvitation @relation(fields: [volunteerInvitationId], references: [id], onDelete: Cascade)
+  candidate               Candidate          @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([fileMakerSyncStatus, submittedAt])
+  @@map("volunteer_applications")
+}
+
+model AttemptAnswer {
+  id                String             @id @default(cuid())
+  testAttemptId     String             @map("test_attempt_id")
+  testPaperId       String             @map("test_paper_id")
+  itemNumber        Int                @map("item_number")
+  submittedAnswer   YesNoAnswer        @map("submitted_answer")
+  correctAnswer     YesNoAnswer        @map("correct_answer")
+  isCorrect         Boolean            @map("is_correct")
+  justificationText String?            @map("justification_text")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  testAttempt       TestAttempt        @relation(fields: [testAttemptId], references: [id], onDelete: Cascade)
+  testPaper         TestPaper          @relation(fields: [testPaperId], references: [id], onDelete: Restrict)
+  followUpResponses FollowUpResponse[]
+
+  @@unique([testAttemptId, testPaperId, itemNumber])
+  @@map("attempt_answers")
+}
+
+model EmailTemplate {
+  id               String         @id @default(cuid())
+  templateKey      String         @unique @map("template_key")
+  name             String
+  subjectTemplate  String         @map("subject_template")
+  bodyTemplate     String         @map("body_template")
+  isActive         Boolean        @default(true) @map("is_active")
+  createdByAdminId String         @map("created_by_admin_id")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  createdByAdmin   Admin          @relation("EmailTemplateCreator", fields: [createdByAdminId], references: [id])
+  emailMessages    EmailMessage[]
+
+  @@map("email_templates")
+}
+
+model EmailMessage {
+  id                String         @id @default(cuid())
+  candidateId       String         @map("candidate_id")
+  testAttemptId     String?        @map("test_attempt_id")
+  templateId        String?        @map("template_id")
+  toEmail           String         @map("to_email")
+  subjectRendered   String         @map("subject_rendered")
+  bodyRendered      String         @map("body_rendered")
+  status            EmailStatus    @default(DRAFT)
+  sentAt            DateTime?      @map("sent_at")
+  approvedByAdminId String?        @map("approved_by_admin_id")
+  metadata          Json?
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  candidate         Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  testAttempt       TestAttempt?   @relation(fields: [testAttemptId], references: [id], onDelete: SetNull)
+  template          EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  approvedByAdmin   Admin?         @relation("EmailApprover", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("email_messages")
+}
+
+model Certificate {
+  id                String      @id @default(cuid())
+  candidateId       String      @map("candidate_id")
+  testAttemptId     String      @unique @map("test_attempt_id")
+  templateName      String?     @map("template_name")
+  certificateNumber String?     @map("certificate_number")
+  issuedName        String      @map("issued_name")
+  issuedDate        DateTime    @map("issued_date")
+  filePath          String      @map("file_path")
+  storageProvider   String      @default("local") @map("storage_provider")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  candidate         Candidate   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  testAttempt       TestAttempt @relation("AttemptCertificate", fields: [testAttemptId], references: [id], onDelete: Cascade)
+
+  @@map("certificates")
+}
+
+model FollowUpRequest {
+  id                String             @id @default(cuid())
+  testAttemptId     String             @map("test_attempt_id")
+  token             String             @unique
+  status            FollowUpStatus     @default(PENDING)
+  submittedAt       DateTime?          @map("submitted_at")
+  reviewedAt        DateTime?          @map("reviewed_at")
+  reviewedByAdminId String?            @map("reviewed_by_admin_id")
+  adminNotes        String?            @map("admin_notes")
+  reminderSentAt    DateTime?          @map("reminder_sent_at")
+  reminderCount     Int                @default(0) @map("reminder_count")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  testAttempt       TestAttempt        @relation(fields: [testAttemptId], references: [id], onDelete: Cascade)
+  reviewedByAdmin   Admin?             @relation("FollowUpReviewer", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+  responses         FollowUpResponse[]
+
+  @@index([status, createdAt])
+  @@map("follow_up_requests")
+}
+
+model FollowUpResponse {
+  id                String          @id @default(cuid())
+  followUpRequestId String          @map("follow_up_request_id")
+  attemptAnswerId   String?         @map("attempt_answer_id")
+  responseText      String?         @map("response_text")
+  acknowledged      Boolean         @default(false)
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+  followUpRequest   FollowUpRequest @relation(fields: [followUpRequestId], references: [id], onDelete: Cascade)
+  attemptAnswer     AttemptAnswer?  @relation(fields: [attemptAnswerId], references: [id], onDelete: SetNull)
+
+  @@map("follow_up_responses")
+}
+
+model WorkflowEvent {
+  id            String            @id @default(cuid())
+  candidateId   String?           @map("candidate_id")
+  testAttemptId String?           @map("test_attempt_id")
+  eventType     String            @map("event_type")
+  actorType     WorkflowActorType @map("actor_type")
+  actorId       String?           @map("actor_id")
+  eventPayload  Json?             @map("event_payload")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  candidate     Candidate?        @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  testAttempt   TestAttempt?      @relation(fields: [testAttemptId], references: [id], onDelete: SetNull)
+
+  @@index([eventType, createdAt])
+  @@map("workflow_events")
+}
+
+model SystemSetting {
+  key              String    @id
+  value            Json
+  updatedByAdminId String?   @map("updated_by_admin_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  updatedByAdmin   Admin?    @relation(fields: [updatedByAdminId], references: [id], onDelete: SetNull)
+
+  @@map("system_settings")
+}
