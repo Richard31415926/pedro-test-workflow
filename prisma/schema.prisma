@@ -88,6 +88,21 @@ enum FileMakerSyncStatus {
   FAILED
 }
 
+enum BackgroundJobType {
+  PROCESS_PASS_OUTCOME
+  SEND_EMAIL_MESSAGE
+  SEND_ADMIN_NOTIFICATION
+  PROCESS_REMINDERS
+}
+
+enum BackgroundJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
 model Admin {
   id                    String            @id @default(cuid())
   email                 String            @unique
@@ -102,9 +117,74 @@ model Admin {
   createdEmailTemplates EmailTemplate[]   @relation("EmailTemplateCreator")
   approvedEmails        EmailMessage[]    @relation("EmailApprover")
   reviewedFollowUps     FollowUpRequest[] @relation("FollowUpReviewer")
+  sessions              AdminSession[]
   systemSettings        SystemSetting[]
 
   @@map("admins")
+}
+
+model AdminSession {
+  id            String    @id @default(cuid())
+  adminId       String    @map("admin_id")
+  tokenHash     String    @unique @map("token_hash")
+  ipAddress     String?   @map("ip_address")
+  userAgent     String?   @map("user_agent")
+  expiresAt     DateTime  @map("expires_at")
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at")
+  revokedAt     DateTime? @map("revoked_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  admin         Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, revokedAt, expiresAt])
+  @@map("admin_sessions")
+}
+
+model AdminLoginThrottle {
+  key              String    @id
+  failedCount      Int       @default(0) @map("failed_count")
+  windowStartedAt  DateTime  @default(now()) @map("window_started_at")
+  lastAttemptAt    DateTime  @default(now()) @map("last_attempt_at")
+  lockedUntil      DateTime? @map("locked_until")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@map("admin_login_throttles")
+}
+
+model JobRunLock {
+  jobName        String    @id @map("job_name")
+  lockedUntil    DateTime? @map("locked_until")
+  lastStartedAt  DateTime? @map("last_started_at")
+  lastFinishedAt DateTime? @map("last_finished_at")
+  lastError      String?   @map("last_error")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("job_run_locks")
+}
+
+model BackgroundJob {
+  id            String              @id @default(cuid())
+  type          BackgroundJobType
+  status        BackgroundJobStatus @default(PENDING)
+  priority      Int                 @default(100)
+  dedupeKey     String?             @unique @map("dedupe_key")
+  payload       Json
+  availableAt   DateTime            @default(now()) @map("available_at")
+  lockedAt      DateTime?           @map("locked_at")
+  lockedBy      String?             @map("locked_by")
+  attempts      Int                 @default(0)
+  maxAttempts   Int                 @default(5) @map("max_attempts")
+  lastStartedAt DateTime?           @map("last_started_at")
+  completedAt   DateTime?           @map("completed_at")
+  failedAt      DateTime?           @map("failed_at")
+  lastError     String?             @map("last_error")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, availableAt, priority])
+  @@map("background_jobs")
 }
 
 model Candidate {

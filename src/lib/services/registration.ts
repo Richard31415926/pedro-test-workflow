@@ -1,5 +1,3 @@
-import "server-only";
-
 import { prisma } from "@/lib/prisma";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 import { normalizeEmail } from "@/lib/utils";

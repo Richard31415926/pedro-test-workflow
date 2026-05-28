@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { formatStatusValue, StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import { listAttempts } from "@/lib/services/attempts";
-import { processFollowUpReminders } from "@/lib/services/attempt-reminders";
+import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/utils";
 
 const ATTEMPT_STATUS_OPTIONS = [
@@ -55,13 +55,22 @@ export default async function AttemptsPage({
   const status = normalizeAttemptStatus(typeof params.status === "string" ? params.status : undefined);
   const band = normalizeResultBand(typeof params.band === "string" ? params.band : undefined);
   const query = typeof params.q === "string" ? params.q : undefined;
-  const [attempts, followUpReminderSummary] = await Promise.all([
+  const reminderThreshold = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
+  const [attempts, dueFollowUpReminderCount] = await Promise.all([
     listAttempts({
       status,
       resultBand: band,
       search: query,
     }),
-    processFollowUpReminders(),
+    prisma.followUpRequest.count({
+      where: {
+        status: "PENDING",
+        submittedAt: null,
+        reviewedAt: null,
+        reminderSentAt: null,
+        createdAt: { lte: reminderThreshold },
+      },
+    }),
   ]);
 
   return (
@@ -108,7 +117,7 @@ export default async function AttemptsPage({
           {query ? ` • Search: ${query}` : ""}
         </p>
         <p className="muted" style={{ marginTop: 8 }}>
-          Follow-up reminders sent now: {followUpReminderSummary.sentCount}.
+          Follow-up reminders currently due: {dueFollowUpReminderCount}.
         </p>
       </section>
 

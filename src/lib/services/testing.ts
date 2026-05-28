@@ -1,5 +1,3 @@
-import "server-only";
-
 import { randomBytes } from "node:crypto";
 
 import { TestAttemptType, YesNoAnswer } from "@prisma/client";
@@ -17,6 +15,8 @@ import {
   createSecondTestInvitation,
   submitAttemptByTestVersionId,
 } from "@/lib/services/attempts";
+import { generateCertificateForAttempt } from "@/lib/services/certificate";
+import { createEmailDraftForAttempt } from "@/lib/services/email";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 import { slugify } from "@/lib/utils";
 import {
@@ -201,6 +201,11 @@ async function seedSubmittedFollowUpState(followUpRequestId: string, adminId: st
   });
 }
 
+async function finalizePassScenario(attemptId: string, adminId: string) {
+  await generateCertificateForAttempt(attemptId, adminId);
+  await createEmailDraftForAttempt(attemptId, adminId);
+}
+
 async function buildScenarioResult(params: {
   scenarioKey: AdminTestingScenarioKey;
   candidateId: string;
@@ -338,6 +343,8 @@ export async function generateAdminTestingScenario(params: {
         answers: buildAnswersForErrorCount(version, 3),
         expectedType: TestAttemptType.FIRST_TEST,
       });
+
+      await finalizePassScenario(attempt.id, params.adminId);
 
       await logWorkflowEvent({
         candidateId: attempt.candidateId,
@@ -499,6 +506,8 @@ export async function generateAdminTestingScenario(params: {
         answers: buildAnswersForErrorCount(secondVersion, 3),
         expectedType: TestAttemptType.SECOND_TEST,
       });
+
+      await finalizePassScenario(secondAttempt.id, params.adminId);
 
       await logWorkflowEvent({
         candidateId: firstAttempt.candidateId,

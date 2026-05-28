@@ -1,23 +1,22 @@
 import Link from "next/link";
 
-import { Prisma } from "@prisma/client";
+import { Prisma, VolunteerInvitationStatus } from "@prisma/client";
 
 import { AdminShell } from "@/components/admin-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { processVolunteerInvitationReminders } from "@/lib/services/volunteer-applications";
 import { formatDateTime } from "@/lib/utils";
 
 export default async function VolunteerProfilesPage({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
-}) {
+  }) {
   const admin = await requireAdmin();
   const params = (await searchParams) ?? {};
   const query = typeof params.q === "string" ? params.q : "";
-  const reminderSummary = await processVolunteerInvitationReminders();
+  const reminderThreshold = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
 
   const applicationFilter: Prisma.VolunteerApplicationWhereInput | undefined = query
     ? {
@@ -42,7 +41,7 @@ export default async function VolunteerProfilesPage({
       }
     : undefined;
 
-  const [applications, profiles] = await Promise.all([
+  const [applications, profiles, dueVolunteerReminderCount] = await Promise.all([
     prisma.volunteerApplication.findMany({
       where: applicationFilter,
       include: {
@@ -69,6 +68,15 @@ export default async function VolunteerProfilesPage({
         },
       },
       orderBy: [{ submittedAt: "desc" }],
+    }),
+    prisma.volunteerInvitation.count({
+      where: {
+        application: null,
+        reminderSentAt: null,
+        optedOutAt: null,
+        status: VolunteerInvitationStatus.ACTIVE,
+        createdAt: { lte: reminderThreshold },
+      },
     }),
   ]);
 
@@ -97,9 +105,7 @@ export default async function VolunteerProfilesPage({
           </button>
         </form>
         <p className="muted" style={{ marginTop: 12 }}>
-          Volunteer reminder scan: {reminderSummary.scannedCount} due invitation
-          {reminderSummary.scannedCount === 1 ? "" : "s"} checked, {reminderSummary.sentCount} reminder
-          {reminderSummary.sentCount === 1 ? "" : "s"} sent, {reminderSummary.failedCount} failed.
+          Volunteer reminders currently due: {dueVolunteerReminderCount}.
         </p>
       </section>
 

@@ -1,39 +1,42 @@
-import "server-only";
-
 import fs from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
-import { execFile as execFileCallback } from "node:child_process";
 
-import JSZip from "jszip";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 import { DEFAULT_CERTIFICATE_REASON } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 import { slugify } from "@/lib/utils";
 
-const execFile = promisify(execFileCallback);
+type FieldLayout = {
+  centerX: number;
+  baselineY: number;
+  font: "regular" | "bold";
+  fontSize: number;
+  clearWidth: number;
+  clearHeight: number;
+};
 
-const CERTIFICATE_TEMPLATE_PATH = path.join(
-  process.cwd(),
-  "PEDro training certificate template final.docx",
+type CertificateLayout = {
+  pageWidth: number;
+  pageHeight: number;
+  fields: {
+    name: FieldLayout;
+    reason: FieldLayout;
+    dateLine: FieldLayout;
+  };
+};
+
+const CERTIFICATE_TEMPLATE_NAME = "PEDro training certificate template final";
+const CERTIFICATE_ASSET_DIR = path.join(process.cwd(), "assets", "certificates");
+const CERTIFICATE_BASE_PDF_PATH = path.join(
+  CERTIFICATE_ASSET_DIR,
+  "pedro-certificate-base.pdf",
 );
-
-function escapeXml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-async function ensureCertificateDir() {
-  const directory = path.join(process.cwd(), "storage", "certificates");
-  await fs.mkdir(directory, { recursive: true });
-  return directory;
-}
-
+const CERTIFICATE_LAYOUT_PATH = path.join(
+  CERTIFICATE_ASSET_DIR,
+  "pedro-certificate-layout.json",
+);
 function formatCertificateDateParts(issueDate: Date) {
   return {
     day: String(issueDate.getDate()),
@@ -42,93 +45,123 @@ function formatCertificateDateParts(issueDate: Date) {
   };
 }
 
-function replaceMergeField(xml: string, fieldName: string, rawValue: string) {
-  const safeValue = escapeXml(rawValue);
-  const token = `«${fieldName}»`;
-  const result = xml.replaceAll(token, safeValue);
-
-  if (result === xml) {
-    throw new Error(`Certificate template field "${fieldName}" was not found.`);
-  }
-
-  return result;
+function buildCertificateDateLine(issueDate: Date) {
+  const parts = formatCertificateDateParts(issueDate);
+  return `on ${parts.day} ${parts.month} ${parts.year}`;
 }
 
-async function buildRenderedCertificateDocx(params: {
+async function ensureCertificateDir() {
+  const directory = path.join(process.cwd(), "storage", "certificates");
+  await fs.mkdir(directory, { recursive: true });
+  return directory;
+}
+
+async function loadCertificateLayout() {
+  const [layoutJson, basePdf] = await Promise.all([
+    fs.readFile(CERTIFICATE_LAYOUT_PATH, "utf8"),
+    fs.readFile(CERTIFICATE_BASE_PDF_PATH),
+  ]);
+
+  return {
+    layout: JSON.parse(layoutJson) as CertificateLayout,
+    basePdf,
+  };
+}
+
+function fitFontSize(params: {
+  text: string;
+  font: { widthOfTextAtSize(text: string, size: number): number };
+  targetSize: number;
+  maxWidth: number;
+  minSize?: number;
+}) {
+  let size = params.targetSize;
+  const minSize = params.minSize ?? 10;
+
+  while (size > minSize && params.font.widthOfTextAtSize(params.text, size) > params.maxWidth) {
+    size -= 0.5;
+  }
+
+  return size;
+}
+
+function drawCenteredField(params: {
+  page: import("pdf-lib").PDFPage;
+  layout: FieldLayout;
+  text: string;
+  font: import("pdf-lib").PDFFont;
+}) {
+  const fontSize = fitFontSize({
+    text: params.text,
+    font: params.font,
+    targetSize: params.layout.fontSize,
+    maxWidth: params.layout.clearWidth - 8,
+  });
+  const textWidth = params.font.widthOfTextAtSize(params.text, fontSize);
+  const x = params.layout.centerX - textWidth / 2;
+  const rectX = params.layout.centerX - params.layout.clearWidth / 2;
+  const rectY = params.layout.baselineY - 6;
+
+  params.page.drawRectangle({
+    x: rectX,
+    y: rectY,
+    width: params.layout.clearWidth,
+    height: params.layout.clearHeight,
+    color: rgb(1, 1, 1),
+    borderWidth: 0,
+  });
+
+  params.page.drawText(params.text, {
+    x,
+    y: params.layout.baselineY,
+    size: fontSize,
+    font: params.font,
+    color: rgb(0, 0, 0),
+  });
+}
+
+async function renderCertificatePdf(params: {
   candidateName: string;
   issuedDate: Date;
   reason: string;
-  outputDocxPath: string;
+  outputPdfPath: string;
 }) {
-  const templateBytes = await fs.readFile(CERTIFICATE_TEMPLATE_PATH);
-  const zip = await JSZip.loadAsync(templateBytes);
-  const documentXmlFile = zip.file("word/document.xml");
-  const settingsXmlFile = zip.file("word/settings.xml");
+  const { layout, basePdf } = await loadCertificateLayout();
+  const pdf = await PDFDocument.load(basePdf);
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const page = pdf.getPage(0);
 
-  if (!documentXmlFile || !settingsXmlFile) {
-    throw new Error("Certificate template is missing required Word parts.");
+  if (
+    Math.round(page.getWidth()) !== Math.round(layout.pageWidth) ||
+    Math.round(page.getHeight()) !== Math.round(layout.pageHeight)
+  ) {
+    throw new Error("Certificate layout metadata does not match the background PDF dimensions.");
   }
 
-  const dateParts = formatCertificateDateParts(params.issuedDate);
-  let documentXml = await documentXmlFile.async("string");
-  documentXml = replaceMergeField(documentXml, "name", params.candidateName);
-  documentXml = replaceMergeField(documentXml, "reason", params.reason);
-  documentXml = replaceMergeField(documentXml, "day", dateParts.day);
-  documentXml = replaceMergeField(documentXml, "month", dateParts.month);
-  documentXml = replaceMergeField(documentXml, "year", dateParts.year);
-  zip.file("word/document.xml", documentXml);
+  drawCenteredField({
+    page,
+    layout: layout.fields.name,
+    text: params.candidateName,
+    font: bold,
+  });
 
-  const settingsXml = await settingsXmlFile.async("string");
-  zip.file(
-    "word/settings.xml",
-    settingsXml.replace(/<w:mailMerge>.*?<\/w:mailMerge>/s, ""),
-  );
+  drawCenteredField({
+    page,
+    layout: layout.fields.reason,
+    text: params.reason,
+    font: bold,
+  });
 
-  const renderedBytes = await zip.generateAsync({ type: "nodebuffer" });
-  await fs.writeFile(params.outputDocxPath, renderedBytes);
-}
+  drawCenteredField({
+    page,
+    layout: layout.fields.dateLine,
+    text: buildCertificateDateLine(params.issuedDate),
+    font: regular,
+  });
 
-async function assertWordAutomationAvailable() {
-  try {
-    await execFile("osascript", ["-e", 'tell application "Microsoft Word" to get version'], {
-      timeout: 15_000,
-    });
-  } catch (error) {
-    throw new Error(
-      `Microsoft Word automation is not available on this machine: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    );
-  }
-}
-
-async function exportPdfWithWord(inputDocxPath: string, outputPdfPath: string) {
-  const script = [
-    `set inputAlias to POSIX file "${inputDocxPath}" as alias`,
-    `set outputPath to POSIX file "${outputPdfPath}" as text`,
-    'tell application "Microsoft Word"',
-    "  activate",
-    "  open inputAlias",
-    "  delay 1",
-    "  save as document 1 file name outputPath file format format PDF",
-    "  close document 1 saving no",
-    "end tell",
-  ].join("\n");
-
-  try {
-    await execFile("osascript", ["-e", script], {
-      timeout: 120_000,
-      maxBuffer: 1024 * 1024 * 10,
-    });
-  } catch (error) {
-    throw new Error(
-      `Word failed to export the certificate PDF: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    );
-  }
-
-  await fs.access(outputPdfPath);
+  const bytes = await pdf.save();
+  await fs.writeFile(params.outputPdfPath, bytes);
 }
 
 export async function generateCertificateForAttempt(
@@ -148,31 +181,27 @@ export async function generateCertificateForAttempt(
     return attempt.issuedCertificate;
   }
 
-  await assertWordAutomationAvailable();
-
   const issuedDate = new Date();
   const certificateNumber = `PEDRO-${issuedDate.getUTCFullYear()}-${attempt.attemptNumber}-${attempt.id
     .slice(-6)
     .toUpperCase()}`;
   const directory = await ensureCertificateDir();
   const baseName = `${slugify(attempt.candidate.fullName)}-${certificateNumber}`;
-  const docxPath = path.join(directory, `${baseName}.docx`);
   const pdfPath = path.join(directory, `${baseName}.pdf`);
 
-  await buildRenderedCertificateDocx({
+  await renderCertificatePdf({
     candidateName: attempt.candidate.fullName,
     issuedDate,
     reason,
-    outputDocxPath: docxPath,
+    outputPdfPath: pdfPath,
   });
-  await exportPdfWithWord(docxPath, pdfPath);
 
   const certificate = await prisma.$transaction(async (tx) => {
     const created = await tx.certificate.create({
       data: {
         candidateId: attempt.candidateId,
         testAttemptId: attempt.id,
-        templateName: "PEDro training certificate template final",
+        templateName: CERTIFICATE_TEMPLATE_NAME,
         certificateNumber,
         issuedName: attempt.candidate.fullName,
         issuedDate,
@@ -202,9 +231,11 @@ export async function generateCertificateForAttempt(
     eventPayload: {
       certificateId: certificate.id,
       filePath: pdfPath,
-      renderedDocxPath: docxPath,
-      templatePath: CERTIFICATE_TEMPLATE_PATH,
-      renderer: "microsoft-word-automation",
+      renderer: "background-pdf-overlay",
+      assets: {
+        backgroundPdf: CERTIFICATE_BASE_PDF_PATH,
+        layout: CERTIFICATE_LAYOUT_PATH,
+      },
     },
   });
 

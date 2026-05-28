@@ -1,13 +1,11 @@
-import "server-only";
-
 import { AttemptStatus, ResultBand, TestAttemptType } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 
+import { enqueuePassOutcomeProcessing } from "@/lib/background-jobs";
 import { MAX_TEST_ATTEMPTS } from "@/lib/constants";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { sendAdminNotification } from "@/lib/services/admin-notifications";
-import { generateCertificateForAttempt } from "@/lib/services/certificate";
 import { createEmailDraftForAttempt } from "@/lib/services/email";
 import { scoreSubmission, SubmissionAnswerInput } from "@/lib/services/scoring";
 import { logWorkflowEvent } from "@/lib/services/workflow";
@@ -359,10 +357,12 @@ async function submitAttemptForInvitation(params: {
   });
 
   if (score.resultBand === ResultBand.ZERO_TO_FIVE) {
-    await generateCertificateForAttempt(updatedAttempt.id);
+    await enqueuePassOutcomeProcessing({
+      attemptId: updatedAttempt.id,
+    });
+  } else {
+    await createEmailDraftForAttempt(updatedAttempt.id);
   }
-
-  await createEmailDraftForAttempt(updatedAttempt.id);
 
   return prisma.testAttempt.findUniqueOrThrow({
     where: { id: updatedAttempt.id },
@@ -611,10 +611,12 @@ export async function submitAttemptByTestVersionId(params: {
   });
 
   if (score.resultBand === ResultBand.ZERO_TO_FIVE) {
-    await generateCertificateForAttempt(updatedAttempt.id);
+    await enqueuePassOutcomeProcessing({
+      attemptId: updatedAttempt.id,
+    });
+  } else {
+    await createEmailDraftForAttempt(updatedAttempt.id);
   }
-
-  await createEmailDraftForAttempt(updatedAttempt.id);
 
   return prisma.testAttempt.findUniqueOrThrow({
     where: { id: updatedAttempt.id },
@@ -1004,13 +1006,10 @@ export async function reviewFollowUp(params: {
   });
 
   if (approved) {
-    await generateCertificateForAttempt(request.testAttemptId, params.adminId);
-    await createEmailDraftForAttempt(
-      request.testAttemptId,
-      params.adminId,
-      EMAIL_TEMPLATE_KEYS.passDirect,
-      true,
-    );
+    await enqueuePassOutcomeProcessing({
+      attemptId: request.testAttemptId,
+      actorId: params.adminId,
+    });
   }
 
   return prisma.followUpRequest.findUniqueOrThrow({

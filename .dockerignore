@@ -1,0 +1,15 @@
+.git
+.gitignore
+.next
+node_modules
+storage
+test-results
+docs
+*.zip
+*.xlsx
+*.docx
+*.png
+*.pdf
+~$*
+.DS_Store
+.env.local

@@ -1,5 +1,3 @@
-import "server-only";
-
 import { FileMakerConfig } from "@/lib/filemaker/config";
 
 type FileMakerSessionResponse = {

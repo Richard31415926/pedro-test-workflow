@@ -3,6 +3,27 @@ import { ZodSchema, ZodError } from "zod";
 
 import { getCurrentAdmin } from "@/lib/auth";
 
+function getTrustedOrigin() {
+  return new URL(process.env.APP_BASE_URL ?? "http://localhost:3002").origin;
+}
+
+export function assertTrustedOrigin(request: NextRequest | Request) {
+  const origin = request.headers.get("origin");
+  const referer = request.headers.get("referer");
+  const trustedOrigin = getTrustedOrigin();
+
+  if (origin && origin !== trustedOrigin) {
+    throw new Error("Untrusted request origin.");
+  }
+
+  if (!origin && referer) {
+    const refererOrigin = new URL(referer).origin;
+    if (refererOrigin !== trustedOrigin) {
+      throw new Error("Untrusted request origin.");
+    }
+  }
+}
+
 export async function requireAdminApi() {
   const admin = await getCurrentAdmin();
 
@@ -11,6 +32,11 @@ export async function requireAdminApi() {
   }
 
   return admin;
+}
+
+export async function requireAdminWriteApi(request: NextRequest | Request) {
+  assertTrustedOrigin(request);
+  return requireAdminApi();
 }
 
 export async function parseJson<T>(request: NextRequest, schema: ZodSchema<T>) {
@@ -29,7 +55,18 @@ export function handleApiError(error: unknown) {
   }
 
   if (error instanceof Error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    const status =
+      error.message === "Unauthorized"
+        ? 401
+        : error.message === "Invalid email or password."
+          ? 401
+        : error.message === "Untrusted request origin."
+          ? 403
+          : error.message === "Too many failed login attempts. Please try again later."
+            ? 429
+            : 400;
+
+    return NextResponse.json({ error: error.message }, { status });
   }
 
   return NextResponse.json({ error: "Unexpected server error" }, { status: 500 });

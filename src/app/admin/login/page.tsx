@@ -1,6 +1,16 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 
-import { authenticateAdmin, createSessionToken, getCurrentAdmin, setSessionCookie } from "@/lib/auth";
+import {
+  assertAdminLoginAllowed,
+  authenticateAdmin,
+  clearAdminLoginThrottle,
+  getClientIpAddress,
+  getCurrentAdmin,
+  getRequestUserAgent,
+  issueAdminSession,
+  registerFailedAdminLogin,
+} from "@/lib/auth";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 
 type AdminLoginPageProps = {
@@ -22,22 +32,34 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
   async function loginAction(formData: FormData) {
     "use server";
 
+    const requestHeaders = await headers();
+    const ipAddress = getClientIpAddress(requestHeaders);
+    const userAgent = getRequestUserAgent(requestHeaders);
+    const email = String(formData.get("email") ?? "");
+
     try {
+      await assertAdminLoginAllowed(email, ipAddress);
       const admin = await authenticateAdmin(
-        String(formData.get("email") ?? ""),
+        email,
         String(formData.get("password") ?? ""),
       );
-      const token = await createSessionToken(admin);
-      await setSessionCookie(token);
+      await clearAdminLoginThrottle(email, ipAddress);
+      await issueAdminSession({
+        admin,
+        ipAddress,
+        userAgent,
+      });
       await logWorkflowEvent({
         eventType: "auth.login",
         actorType: "ADMIN",
         actorId: admin.id,
         eventPayload: {
           email: admin.email,
+          ipAddress,
         },
       });
     } catch {
+      await registerFailedAdminLogin(email, ipAddress);
       redirect("/admin/login?error=Invalid%20email%20or%20password.");
     }
 

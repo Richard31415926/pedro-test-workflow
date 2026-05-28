@@ -1,5 +1,3 @@
-import "server-only";
-
 type FileMakerConfig = {
   baseUrl: string;
   apiVersion: string;

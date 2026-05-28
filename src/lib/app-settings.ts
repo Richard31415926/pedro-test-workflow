@@ -1,5 +1,3 @@
-import "server-only";
-
 import { EditablePublicCopy, buildPublicCopy } from "@/lib/public-copy";
 import { prisma } from "@/lib/prisma";
 
@@ -229,11 +227,15 @@ function sanitizeAppSettings(rawValue: unknown): AppSettings {
 }
 
 export async function getAppSettings() {
-  const record = await prisma.systemSetting.findUnique({
-    where: { key: APP_SETTINGS_KEY },
-  });
+  try {
+    const record = await prisma.systemSetting.findUnique({
+      where: { key: APP_SETTINGS_KEY },
+    });
 
-  return sanitizeAppSettings(record?.value ?? null);
+    return sanitizeAppSettings(record?.value ?? null);
+  } catch {
+    return getDefaultAppSettings();
+  }
 }
 
 export async function updateAppSettings(input: unknown, adminId: string) {

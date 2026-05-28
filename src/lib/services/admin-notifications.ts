@@ -1,5 +1,3 @@
-import "server-only";
-
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -8,10 +6,11 @@ import { getMailProvider } from "@/lib/mail";
 import { getEmailDeliverySettings } from "@/lib/app-settings";
 import { getMailConfig } from "@/lib/mail/config";
 import { renderPedroEmailHtml } from "@/lib/mail/rendering";
+import { enqueueAdminNotification } from "@/lib/background-jobs";
 import { prisma } from "@/lib/prisma";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 
-type AdminNotificationInput = {
+export type AdminNotificationInput = {
   subject: string;
   body: string;
   candidateId?: string | null;
@@ -75,7 +74,7 @@ async function writeArchive(params: {
   return outputPath;
 }
 
-export async function sendAdminNotification(input: AdminNotificationInput) {
+export async function deliverAdminNotificationNow(input: AdminNotificationInput) {
   const recipients = await getAdminRecipients();
 
   if (recipients.length === 0) {
@@ -148,4 +147,17 @@ export async function sendAdminNotification(input: AdminNotificationInput) {
 
     return null;
   }
+}
+
+export async function sendAdminNotification(input: AdminNotificationInput) {
+  return enqueueAdminNotification({
+    subject: input.subject,
+    body: input.body,
+    candidateId: input.candidateId ?? null,
+    testAttemptId: input.testAttemptId ?? null,
+    actorType: input.actorType ?? "SYSTEM",
+    actorId: input.actorId ?? null,
+    eventType: input.eventType,
+    eventPayload: input.eventPayload,
+  });
 }

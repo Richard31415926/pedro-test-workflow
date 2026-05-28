@@ -4,19 +4,10 @@ import { AdminShell } from "@/components/admin-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import {
-  processFollowUpReminders,
-} from "@/lib/services/attempt-reminders";
-import { processVolunteerInvitationReminders } from "@/lib/services/volunteer-applications";
 import { formatDateTime } from "@/lib/utils";
 
 export default async function AdminDashboardPage() {
   const admin = await requireAdmin();
-  const [volunteerReminderSummary, followUpReminderSummary] = await Promise.all([
-    processVolunteerInvitationReminders(),
-    processFollowUpReminders(),
-  ]);
-
   const [attemptCount, candidateCount, pendingFollowUps, readyAttempts, recentAttempts, draftEmails] =
     await Promise.all([
       prisma.testAttempt.count(),
@@ -89,14 +80,6 @@ export default async function AdminDashboardPage() {
           <strong>{draftEmails.length}</strong>
         </div>
       </div>
-      <p className="muted" style={{ marginTop: 12 }}>
-        Volunteer reminders: {volunteerReminderSummary.scannedCount} due checked,{" "}
-        {volunteerReminderSummary.sentCount} sent, {volunteerReminderSummary.failedCount} failed.
-      </p>
-      <p className="muted">
-        Follow-up reminders: {followUpReminderSummary.scannedCount} due checked,{" "}
-        {followUpReminderSummary.sentCount} sent, {followUpReminderSummary.failedCount} failed.
-      </p>
       <div className="grid cols-2" style={{ marginTop: 18 }}>
         <section className="surface section">
           <div className="page-header" style={{ marginBottom: 12 }}>

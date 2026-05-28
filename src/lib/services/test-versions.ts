@@ -1,5 +1,3 @@
-import "server-only";
-
 import { Prisma, TestAttemptType, YesNoAnswer } from "@prisma/client";
 
 import { ITEMS_PER_PAPER, PAPERS_PER_TEST } from "@/lib/constants";

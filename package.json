@@ -6,13 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "worker": "tsx scripts/worker.ts",
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "loadtest:login": "tsx scripts/load-tests/admin-login.ts",
+    "loadtest:public": "tsx scripts/load-tests/public-pages.ts",
+    "loadtest:ready": "tsx scripts/load-tests/readiness.ts",
+    "postinstall": "prisma generate",
+    "certificate:build-template": "python3 scripts/certificates/build_deployable_certificate_template.py"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",
@@ -32,10 +37,12 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/autocannon": "^7.12.7",
     "@types/node": "^22.13.14",
     "@types/nodemailer": "^7.0.11",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "autocannon": "^8.0.0",
     "eslint": "^9.22.0",
     "eslint-config-next": "^15.3.0",
     "prisma": "^6.6.0",

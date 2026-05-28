@@ -1,5 +1,3 @@
-import "server-only";
-
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -11,7 +9,7 @@ import { getMailProvider } from "@/lib/mail";
 import { getMailConfig } from "@/lib/mail/config";
 import { renderPedroEmailHtml } from "@/lib/mail/rendering";
 import { prisma } from "@/lib/prisma";
-import { sendAdminNotification } from "@/lib/services/admin-notifications";
+import { deliverAdminNotificationNow } from "@/lib/services/admin-notifications";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 import { buildAppUrl } from "@/lib/utils";
 import { buildFollowUpAccessUrl } from "@/lib/workflow-links";
@@ -252,7 +250,7 @@ export async function processSecondTestAdminReminders(options?: {
 
   for (const attempt of attempts) {
     try {
-      const notification = await sendAdminNotification({
+      const notification = await deliverAdminNotificationNow({
         subject: `PEDro admin action required: second test is now due for ${attempt.candidate.fullName}`,
         body: [
           "A first-test 11+ error case has now reached the 3-week waiting point.",

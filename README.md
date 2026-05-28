@@ -60,10 +60,10 @@ npm run db:seed
 5. Start the app:
 
 ```bash
-npm run dev
+npm run dev -- --port 3002
 ```
 
-6. Open [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+6. Open [http://localhost:3002/admin/login](http://localhost:3002/admin/login)
 
 Default seeded admin:
 
@@ -150,7 +150,128 @@ npm run build
 npm run lint
 npm run db:generate
 npm run prisma:studio
+npm run worker
+npm run certificate:build-template
+npm run loadtest:ready
+npm run loadtest:public
+npm run loadtest:login
 ```
+
+## Production deployment
+
+For production, use the included `Dockerfile`, `docker-compose.prod.yml`, and `nginx/default.conf`.
+
+The intended production shape is:
+
+- `nginx` in front of the app for buffering, basic rate limiting, and connection handling
+- `next start` running the built Next.js application
+- a separate `worker` process for certificate generation, email delivery, and queued background jobs
+- `postgres` as a separate service
+- a separate `scheduler` service that queues reminder processing every 15 minutes
+
+Preview the production compose config:
+
+```bash
+docker compose -f docker-compose.prod.yml config
+```
+
+Run the full production stack:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Required production environment variables in addition to the existing ones:
+
+```bash
+INTERNAL_JOB_SECRET="replace-with-a-second-long-random-string"
+ADMIN_SESSION_SECRET="replace-with-a-long-random-string"
+```
+
+Security changes now included:
+
+- database-backed admin sessions
+- single active session per admin account
+- login throttling for failed admin sign-ins
+- origin checks for admin write APIs
+- security response headers
+- Nginx rate limiting for the admin login endpoint
+- queued background processing for certificate generation and outbound email delivery
+
+Health endpoints:
+
+- `GET /api/health/live`
+- `GET /api/health/ready`
+
+Background jobs:
+
+- user requests now enqueue:
+  - pass-outcome processing (certificate + pass email draft)
+  - actual email sending after admin approval
+  - admin reminder notifications
+- the worker drains queued jobs from PostgreSQL
+- the scheduler queues reminder processing repeatedly
+
+Operational scripts:
+
+```bash
+./scripts/ops/backup-postgres.sh
+./scripts/ops/restore-postgres.sh /path/to/backup.sql.gz
+```
+
+Load testing:
+
+```bash
+LOADTEST_BASE_URL=http://127.0.0.1:3002 npm run loadtest:ready
+LOADTEST_BASE_URL=http://127.0.0.1:3002 npm run loadtest:public
+LOADTEST_BASE_URL=http://127.0.0.1:3002 LOADTEST_ADMIN_EMAIL=admin@example.com LOADTEST_ADMIN_PASSWORD=ChangeMe123! npm run loadtest:login
+```
+
+The included load tests are intended to establish a repeatable baseline. They are not a substitute for a controlled production-scale rehearsal before public launch.
+
+Secrets handling:
+
+- keep all secrets in `.env.local` for local development
+- use a dedicated production env file or secret manager for deployment
+- never commit:
+  - Resend API keys
+  - admin session secrets
+  - FileMaker credentials
+  - internal job secrets
+
+Log handling:
+
+- production `docker-compose.prod.yml` config now adds Docker log rotation for `app`, `worker`, `scheduler`, `nginx`, and `postgres`
+- certificate PDFs and email archives are stored in the persistent `storage_data` volume
+- database data is stored in the persistent `postgres_prod_data` volume
+
+Deployable certificate flow:
+
+- Runtime certificate generation no longer requires Microsoft Word.
+- The server now renders certificates by taking a locked background PDF and overlaying only the dynamic values.
+- The background PDF and field calibration live in:
+  - `assets/certificates/pedro-certificate-base.pdf`
+  - `assets/certificates/pedro-certificate-layout.json`
+- When the static Word template changes, rebuild those assets on a Mac with Word installed:
+
+```bash
+npm run certificate:build-template
+```
+
+- That script:
+  - opens the approved Word certificate template locally
+  - exports a calibrated probe PDF
+  - refreshes the deployable background PDF
+  - refreshes the field-position JSON used by the server
+- One local prerequisite for that script is:
+
+```bash
+python3 -m pip install --user pdfminer.six
+```
+- This means:
+  - static visual changes still originate in Word
+  - deployed servers only need the exported PDF background and the layout JSON
+  - Linux production hosts do not need Microsoft Word
 
 ## Notes
 

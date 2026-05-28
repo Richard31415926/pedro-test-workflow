@@ -1,11 +1,10 @@
-import "server-only";
-
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 
 import { EmailMessage, Prisma, ResultBand, TestAttemptType } from "@prisma/client";
 
+import { enqueueEmailSend } from "@/lib/background-jobs";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/constants";
 import {
   getCandidateEmailDeliveryMode,
@@ -456,7 +455,7 @@ export async function createRaterInvitationEmailDraft(params: {
   });
 }
 
-export async function approveAndSendEmail(messageId: string, adminId: string) {
+export async function sendEmailMessageNow(messageId: string, adminId: string) {
   const message = await prisma.emailMessage.findUniqueOrThrow({
     where: { id: messageId },
     include: {
@@ -465,6 +464,10 @@ export async function approveAndSendEmail(messageId: string, adminId: string) {
       template: true,
     },
   });
+
+  if (message.status === "SENT") {
+    return message;
+  }
 
   const bodyText = message.bodyRendered;
   const deliveryMode = await getCandidateEmailDeliveryMode();
@@ -614,4 +617,41 @@ export async function approveAndSendEmail(messageId: string, adminId: string) {
 
     throw error instanceof Error ? error : new Error(String(error));
   }
+}
+
+export async function approveAndSendEmail(messageId: string, adminId: string) {
+  const message = await prisma.emailMessage.findUniqueOrThrow({
+    where: { id: messageId },
+    select: {
+      id: true,
+      status: true,
+      approvedByAdminId: true,
+    },
+  });
+
+  if (message.status === "SENT") {
+    throw new Error("This email has already been sent.");
+  }
+
+  await prisma.emailMessage.update({
+    where: { id: messageId },
+    data: {
+      status: "APPROVED",
+      approvedByAdminId: adminId,
+    },
+  });
+
+  await enqueueEmailSend({
+    messageId,
+    adminId,
+  });
+
+  return prisma.emailMessage.findUniqueOrThrow({
+    where: { id: messageId },
+    include: {
+      candidate: true,
+      testAttempt: true,
+      template: true,
+    },
+  });
 }

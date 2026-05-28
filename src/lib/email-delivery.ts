@@ -1,5 +1,3 @@
-import "server-only";
-
 import { CandidateEmailDeliveryMode, getEmailDeliverySettings } from "@/lib/app-settings";
 
 export type { CandidateEmailDeliveryMode } from "@/lib/app-settings";

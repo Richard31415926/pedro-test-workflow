@@ -1,0 +1,30 @@
+{
+  "pageWidth": 792.0,
+  "pageHeight": 612.0,
+  "fields": {
+    "name": {
+      "centerX": 398.034,
+      "baselineY": 299.23800000000006,
+      "font": "bold",
+      "fontSize": 18,
+      "clearWidth": 500,
+      "clearHeight": 34
+    },
+    "reason": {
+      "centerX": 398.034,
+      "baselineY": 211.398,
+      "font": "bold",
+      "fontSize": 18,
+      "clearWidth": 500,
+      "clearHeight": 34
+    },
+    "dateLine": {
+      "centerX": 398.034,
+      "baselineY": 167.47799999999998,
+      "font": "regular",
+      "fontSize": 18,
+      "clearWidth": 320,
+      "clearHeight": 34
+    }
+  }
+}

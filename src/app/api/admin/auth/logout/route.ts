@@ -1,8 +1,14 @@
-import { clearSessionCookie, getCurrentAdmin } from "@/lib/auth";
+import { cookies } from "next/headers";
+
+import { clearSessionCookie, getCurrentAdmin, revokeSessionToken } from "@/lib/auth";
+import { SESSION_COOKIE_NAME } from "@/lib/constants";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 
 export async function POST() {
   const admin = await getCurrentAdmin();
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  await revokeSessionToken(sessionToken);
   await clearSessionCookie();
 
   if (admin) {

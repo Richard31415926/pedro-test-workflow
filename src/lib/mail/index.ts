@@ -1,5 +1,3 @@
-import "server-only";
-
 import { getMailConfig } from "@/lib/mail/config";
 import { MailProvider } from "@/lib/mail/types";
 import { MailpitProvider } from "@/lib/mail/providers/mailpit-provider";

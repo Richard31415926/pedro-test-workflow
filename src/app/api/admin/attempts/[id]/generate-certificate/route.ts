@@ -1,6 +1,5 @@
+import { enqueuePassOutcomeProcessing } from "@/lib/background-jobs";
 import { handleApiError, jsonResponse, requireAdminApi } from "@/lib/api";
-import { generateCertificateForAttempt } from "@/lib/services/certificate";
-import { createEmailDraftForAttempt } from "@/lib/services/email";
 
 export async function POST(
   _request: Request,
@@ -11,9 +10,11 @@ export async function POST(
     if (admin instanceof Response) return admin;
 
     const { id } = await params;
-    const certificate = await generateCertificateForAttempt(id, admin.id);
-    await createEmailDraftForAttempt(id, admin.id, undefined, false);
-    return jsonResponse(certificate);
+    const job = await enqueuePassOutcomeProcessing({
+      attemptId: id,
+      actorId: admin.id,
+    });
+    return jsonResponse({ status: "queued", jobId: job.id });
   } catch (error) {
     return handleApiError(error);
   }
