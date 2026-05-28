@@ -11,11 +11,21 @@ export function SecondTestRequestForm({
   successPath: string;
 }) {
   const router = useRouter();
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [startedAt] = useState(() => Date.now());
 
   return (
     <div className="surface section stack">
+      <input
+        autoComplete="off"
+        tabIndex={-1}
+        value={website}
+        onChange={(event) => setWebsite(event.target.value)}
+        style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+        aria-hidden="true"
+      />
       <p className="muted">
         When you are ready, confirm below and PEDro staff will be notified to send your second
         accuracy test link.
@@ -29,7 +39,13 @@ export function SecondTestRequestForm({
           onClick={() => {
             setError(null);
             startTransition(async () => {
-              const response = await fetch(endpoint, { method: "POST" });
+              const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ website, startedAt }),
+              });
               const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
               if (!response.ok) {

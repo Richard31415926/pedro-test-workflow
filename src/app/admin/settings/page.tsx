@@ -1,8 +1,9 @@
 import { AdminShell } from "@/components/admin-shell";
 import { SettingsEditor } from "@/components/settings-editor";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { getAppSettings } from "@/lib/app-settings";
 import { PublicCopy, buildPublicCopy } from "@/lib/public-copy";
+import { AdminRole } from "@prisma/client";
 
 function toEditableCopy(copy: PublicCopy) {
   return {
@@ -60,7 +61,7 @@ function toEditableCopy(copy: PublicCopy) {
 }
 
 export default async function AdminSettingsPage() {
-  const admin = await requireAdmin();
+  const admin = await requireAdminRole(AdminRole.SUPER_ADMIN);
   const settings = await getAppSettings();
   const englishCopy = buildPublicCopy("English", settings.publicCopy.en);
   const portugueseCopy = buildPublicCopy("Portuguese", settings.publicCopy.pt);

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "HOSTNAME=0.0.0.0 node .next/standalone/server.js",
     "worker": "tsx scripts/worker.ts",
     "lint": "next lint",
     "db:generate": "prisma generate",
@@ -15,7 +15,9 @@
     "prisma:studio": "prisma studio",
     "loadtest:login": "tsx scripts/load-tests/admin-login.ts",
     "loadtest:public": "tsx scripts/load-tests/public-pages.ts",
+    "loadtest:submission": "tsx scripts/load-tests/public-submission.ts",
     "loadtest:ready": "tsx scripts/load-tests/readiness.ts",
+    "loadtest:volunteer": "tsx scripts/load-tests/volunteer-submission.ts",
     "postinstall": "prisma generate",
     "certificate:build-template": "python3 scripts/certificates/build_deployable_certificate_template.py"
   },

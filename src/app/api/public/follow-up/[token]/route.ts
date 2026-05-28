@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { handleApiError, jsonResponse } from "@/lib/api";
+import { assertHumanSubmission, assertPublicRequestAllowed, getPublicClientIp } from "@/lib/public-security";
 import { getFollowUpByToken, submitFollowUpByToken } from "@/lib/services/attempts";
 import { followUpSubmissionSchema } from "@/lib/validation";
 
@@ -36,6 +37,12 @@ export async function POST(
   try {
     const { token } = await params;
     const body = followUpSubmissionSchema.parse(await request.json());
+    await assertPublicRequestAllowed({
+      routeKey: "follow_up",
+      ipAddress: getPublicClientIp(request.headers),
+      maxRequests: 20,
+    });
+    assertHumanSubmission({ honeypot: body.website, startedAt: body.startedAt });
     const followUp = await submitFollowUpByToken({
       token,
       responses: body.responses,

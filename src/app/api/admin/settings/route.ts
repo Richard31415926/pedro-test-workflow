@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
+import { AdminRole } from "@prisma/client";
 
-import { requireAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { getAppSettings, updateAppSettings } from "@/lib/app-settings";
+import { requireAdminRoleWriteApi } from "@/lib/api";
 import { appSettingsUpdateSchema } from "@/lib/validation";
 
 export async function GET() {
-  await requireAdmin();
+  await requireAdminRole(AdminRole.SUPER_ADMIN);
   const settings = await getAppSettings();
   return NextResponse.json(settings);
 }
 
 export async function PUT(request: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminRoleWriteApi(request, AdminRole.SUPER_ADMIN);
+  if (admin instanceof Response) return admin;
   const payload = await request.json().catch(() => null);
   const parsed = appSettingsUpdateSchema.safeParse(payload);
 

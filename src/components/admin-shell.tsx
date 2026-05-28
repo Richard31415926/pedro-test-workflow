@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Admin } from "@prisma/client";
+import { Admin, AdminRole } from "@prisma/client";
 
 import { getBrandingSettings } from "@/lib/app-settings";
 import { isAdminTestingEnabled } from "@/lib/testing-tools";
@@ -22,7 +22,6 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
 const ADMIN_CONSOLE_ITEMS: NavItem[] = [
   { href: "/admin/test-versions", label: "Test Versions" },
   { href: "/admin/email-templates", label: "Email Templates" },
-  { href: "/admin/settings", label: "Settings" },
   ...(isAdminTestingEnabled() ? [{ href: "/admin/testing", label: "Testing" }] : []),
   { href: "/admin/audit-logs", label: "Audit Logs" },
 ];
@@ -32,11 +31,20 @@ export async function AdminShell({
   currentPath,
   children,
 }: {
-  admin: Pick<Admin, "fullName" | "email">;
+  admin: Pick<Admin, "fullName" | "email" | "role">;
   currentPath: string;
   children: React.ReactNode;
 }) {
   const branding = await getBrandingSettings();
+  const adminConsoleItems =
+    admin.role === AdminRole.SUPER_ADMIN
+      ? [
+          ...ADMIN_CONSOLE_ITEMS.slice(0, 2),
+          { href: "/admin/admins", label: "Admins" },
+          { href: "/admin/settings", label: "Settings" },
+          ...ADMIN_CONSOLE_ITEMS.slice(2),
+        ]
+      : ADMIN_CONSOLE_ITEMS;
 
   return (
     <div className="app-shell">
@@ -66,7 +74,7 @@ export async function AdminShell({
           >
             Admin console
           </div>
-          {ADMIN_CONSOLE_ITEMS.map((item) => (
+          {adminConsoleItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}

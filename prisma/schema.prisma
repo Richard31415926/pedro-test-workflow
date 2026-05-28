@@ -152,6 +152,18 @@ model AdminLoginThrottle {
   @@map("admin_login_throttles")
 }
 
+model PublicRequestThrottle {
+  key              String    @id
+  requestCount     Int       @default(0) @map("request_count")
+  windowStartedAt  DateTime  @default(now()) @map("window_started_at")
+  lastRequestAt    DateTime  @default(now()) @map("last_request_at")
+  blockedUntil     DateTime? @map("blocked_until")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@map("public_request_throttles")
+}
+
 model JobRunLock {
   jobName        String    @id @map("job_name")
   lockedUntil    DateTime? @map("locked_until")

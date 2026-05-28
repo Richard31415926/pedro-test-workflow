@@ -2,9 +2,8 @@ import "dotenv/config";
 
 import { randomBytes } from "node:crypto";
 
-import bcrypt from "bcryptjs";
-
 import { prisma } from "@/lib/prisma";
+import { hashPassword } from "@/lib/passwords";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/constants";
 import { loadSeedVersionsFromWorkbook } from "@/lib/workbook-import";
 
@@ -14,7 +13,7 @@ function token() {
 
 async function seedAdmin() {
   const email = (process.env.SEED_ADMIN_EMAIL ?? "admin@example.com").toLowerCase();
-  const passwordHash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe123!", 12);
+  const passwordHash = await hashPassword(process.env.SEED_ADMIN_PASSWORD ?? "ChangeMe123!");
 
   return prisma.admin.upsert({
     where: { email },
@@ -172,13 +171,15 @@ PEDro Team`,
     {
       templateKey: EMAIL_TEMPLATE_KEYS.raterInvitationFree,
       name: "Rater network invitation - free training",
-      subjectTemplate: "PEDro - PEDro rater network registration required",
+      subjectTemplate: "PEDro - PEDro rater network invitation",
       bodyTemplate: `Dear {{candidate_name}},
 
-Thank you for completing the PEDro scale training program. Because you participated in PEDro training free of charge, you are required to register for the PEDro rater network.
+Congratulations on completing the PEDro scale training program.
 
-Please complete this form so that we can set up your preferences in the rating system:
+To continue, please complete the PEDro rater application form here:
 {{rater_survey_link}}
+
+This will allow us to set up your preferences in the rating system.
 
 Regards,
 PEDro Team`,

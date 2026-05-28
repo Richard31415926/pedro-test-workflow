@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { handleApiError, jsonResponse } from "@/lib/api";
+import { assertHumanSubmission, assertPublicRequestAllowed, getPublicClientIp } from "@/lib/public-security";
 import { getVolunteerInvitationByToken, submitVolunteerApplicationByToken } from "@/lib/services/volunteer-applications";
 import { volunteerApplicationSchema } from "@/lib/validation";
 
@@ -33,6 +34,12 @@ export async function POST(
   try {
     const { token } = await params;
     const body = volunteerApplicationSchema.parse(await request.json());
+    await assertPublicRequestAllowed({
+      routeKey: "volunteer",
+      ipAddress: getPublicClientIp(request.headers),
+      maxRequests: 20,
+    });
+    assertHumanSubmission({ honeypot: body.website, startedAt: body.startedAt });
     const application = await submitVolunteerApplicationByToken({
       token,
       input: body,

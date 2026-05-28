@@ -61,11 +61,13 @@ export function SubmissionForm({
   const [roleTitle, setRoleTitle] = useState("");
   const [selfReportedFreeTraining, setSelfReportedFreeTraining] = useState(false);
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [error, setError] = useState<string | null>(null);
   const [registrationSaved, setRegistrationSaved] = useState(registrationMode === "skip");
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [isPending, startTransition] = useTransition();
+  const [startedAt] = useState(() => Date.now());
 
   const totalItems = useMemo(
     () => papers.reduce((sum, paper) => sum + paper.items.length, 0),
@@ -115,6 +117,8 @@ export function SubmissionForm({
           wantsToVolunteer: false,
           consentToContact: false,
           notes: notes.trim() || null,
+          website,
+          startedAt,
         }),
       });
 
@@ -153,6 +157,8 @@ export function SubmissionForm({
       const payload = {
         fullName: fullName.trim(),
         email: email.trim(),
+        website,
+        startedAt,
         answers: papers.flatMap((paper) =>
           paper.items.map((item) => ({
             paperCode: paper.paperCode,
@@ -207,6 +213,14 @@ export function SubmissionForm({
               <h3 className="panel-title">
                 {registrationMode === "identity" ? copy.stepIdentityTitle : copy.stepRegistrationTitle}
               </h3>
+              <input
+                autoComplete="off"
+                tabIndex={-1}
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+                style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+                aria-hidden="true"
+              />
               <div className="grid cols-2">
                 <div className="field">
                   <label htmlFor="full-name">{copy.fullNameLabel}</label>

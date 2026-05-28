@@ -24,6 +24,23 @@ export const loginSchema = z.object({
   password: z.string().min(8),
 });
 
+export const adminCreateSchema = z.object({
+  fullName: z.string().trim().min(2).max(200),
+  email: z.string().email(),
+  password: z
+    .string()
+    .min(12, "Password must be at least 12 characters.")
+    .max(200)
+    .regex(/[a-z]/, "Password must include a lowercase letter.")
+    .regex(/[A-Z]/, "Password must include an uppercase letter.")
+    .regex(/[0-9]/, "Password must include a number."),
+  role: z.enum(["SUPER_ADMIN", "STAFF"]),
+});
+
+export const adminStatusUpdateSchema = z.object({
+  isActive: z.boolean(),
+});
+
 export const candidateCreateSchema = z.object({
   fullName: z.string().min(2).max(200),
   email: z.string().email(),
@@ -88,6 +105,8 @@ export const submissionSchema = z.object({
   fullName: z.string().min(2).max(200),
   email: z.string().email(),
   answers: z.array(submissionAnswerSchema).min(1),
+  website: z.string().max(200).optional().nullable(),
+  startedAt: z.number().finite(),
 });
 
 export const candidateRegistrationSchema = z.object({
@@ -101,6 +120,8 @@ export const candidateRegistrationSchema = z.object({
   wantsToVolunteer: z.boolean().optional().default(false),
   consentToContact: z.boolean().optional().default(false),
   notes: z.string().max(2000).optional().nullable(),
+  website: z.string().max(200).optional().nullable(),
+  startedAt: z.number().finite(),
 });
 
 export const followUpSubmissionSchema = z.object({
@@ -112,6 +133,8 @@ export const followUpSubmissionSchema = z.object({
       acknowledged: z.boolean().optional().default(true),
     }),
   ).min(1),
+  website: z.string().max(200).optional().nullable(),
+  startedAt: z.number().finite(),
 });
 
 export const emailTemplateUpdateSchema = z.object({
@@ -201,6 +224,11 @@ export const generateEmailSchema = z.object({
   linkMode: linkModeSchema.optional(),
 });
 
+export const secondTestRequestSubmissionSchema = z.object({
+  website: z.string().max(200).optional().nullable(),
+  startedAt: z.number().finite(),
+});
+
 export const followUpReviewSchema = z.object({
   adminNotes: z.string().max(5000).optional().nullable(),
 });
@@ -238,6 +266,8 @@ export const volunteerApplicationSchema = z
     trainingProgramLanguage: z.enum(RATER_TRAINING_PROGRAM_OPTIONS),
     hasAdditionalLanguages: z.boolean(),
     additionalLanguages: z.string().trim().max(500).optional().nullable(),
+    website: z.string().max(200).optional().nullable(),
+    startedAt: z.number().finite(),
   })
   .superRefine((value, context) => {
     if (value.positionSelections.includes("Other") && !value.positionOther?.trim()) {

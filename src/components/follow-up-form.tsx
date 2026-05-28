@@ -33,8 +33,10 @@ export function FollowUpForm({
       ]),
     ),
   );
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [startedAt] = useState(() => Date.now());
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,6 +49,8 @@ export function FollowUpForm({
         acknowledged: true,
         responseText: responses[`${item.paperCode}:${item.itemNumber}`]?.responseText ?? "",
       })),
+      website,
+      startedAt,
     };
 
     if (!payload.responses.every((item) => item.responseText.trim().length > 0)) {
@@ -85,6 +89,14 @@ export function FollowUpForm({
       </div>
 
       <form className="stack" onSubmit={handleSubmit}>
+        <input
+          autoComplete="off"
+          tabIndex={-1}
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+          style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+          aria-hidden="true"
+        />
         {items.map((item) => {
           const key = `${item.paperCode}:${item.itemNumber}`;
           const current = responses[key];

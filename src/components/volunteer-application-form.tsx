@@ -76,8 +76,10 @@ export function VolunteerApplicationForm({
     initialValues.hasAdditionalLanguages,
   );
   const [additionalLanguages, setAdditionalLanguages] = useState(initialValues.additionalLanguages);
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [startedAt] = useState(() => Date.now());
 
   const rankedAreaCount = useMemo(
     () => Object.values(areaRanks).filter(Boolean).length,
@@ -141,6 +143,8 @@ export function VolunteerApplicationForm({
       trainingProgramLanguage,
       hasAdditionalLanguages,
       additionalLanguages: additionalLanguages.trim() || null,
+      website,
+      startedAt,
     };
 
     startTransition(async () => {
@@ -185,6 +189,14 @@ export function VolunteerApplicationForm({
       ) : null}
 
       <form className="stack" onSubmit={handleSubmit}>
+        <input
+          autoComplete="off"
+          tabIndex={-1}
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+          style={{ position: "absolute", left: "-9999px", opacity: 0, pointerEvents: "none" }}
+          aria-hidden="true"
+        />
         <section className="surface section" style={{ background: "rgba(255,255,255,0.52)" }}>
           <h3 className="panel-title">Personal information</h3>
           <div className="grid cols-2">

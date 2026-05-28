@@ -164,7 +164,7 @@ For production, use the included `Dockerfile`, `docker-compose.prod.yml`, and `n
 The intended production shape is:
 
 - `nginx` in front of the app for buffering, basic rate limiting, and connection handling
-- `next start` running the built Next.js application
+- `node .next/standalone/server.js` running the built Next.js application
 - a separate `worker` process for certificate generation, email delivery, and queued background jobs
 - `postgres` as a separate service
 - a separate `scheduler` service that queues reminder processing every 15 minutes
@@ -185,7 +185,6 @@ Required production environment variables in addition to the existing ones:
 
 ```bash
 INTERNAL_JOB_SECRET="replace-with-a-second-long-random-string"
-ADMIN_SESSION_SECRET="replace-with-a-long-random-string"
 ```
 
 Security changes now included:
@@ -193,7 +192,10 @@ Security changes now included:
 - database-backed admin sessions
 - single active session per admin account
 - login throttling for failed admin sign-ins
+- super-admin-only access for admin account management and system settings
 - origin checks for admin write APIs
+- request throttling for public form submissions
+- honeypot and minimum-completion-time checks on public forms
 - security response headers
 - Nginx rate limiting for the admin login endpoint
 - queued background processing for certificate generation and outbound email delivery
@@ -225,6 +227,8 @@ Load testing:
 LOADTEST_BASE_URL=http://127.0.0.1:3002 npm run loadtest:ready
 LOADTEST_BASE_URL=http://127.0.0.1:3002 npm run loadtest:public
 LOADTEST_BASE_URL=http://127.0.0.1:3002 LOADTEST_ADMIN_EMAIL=admin@example.com LOADTEST_ADMIN_PASSWORD=ChangeMe123! npm run loadtest:login
+LOADTEST_BASE_URL=http://127.0.0.1:3002 LOADTEST_FIRST_TEST_VERSION_ID=cmn7cyff5000ijk8zu1w73m0v npm run loadtest:submission
+LOADTEST_BASE_URL=http://127.0.0.1:3002 LOADTEST_VOLUNTEER_TOKEN=replace-me npm run loadtest:volunteer
 ```
 
 The included load tests are intended to establish a repeatable baseline. They are not a substitute for a controlled production-scale rehearsal before public launch.
@@ -235,7 +239,6 @@ Secrets handling:
 - use a dedicated production env file or secret manager for deployment
 - never commit:
   - Resend API keys
-  - admin session secrets
   - FileMaker credentials
   - internal job secrets
 

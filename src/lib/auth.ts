@@ -1,11 +1,11 @@
 import { randomBytes, createHash } from "node:crypto";
 
-import { Admin } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { Admin, AdminRole } from "@prisma/client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { hashPassword as hashPasswordValue, verifyPassword as verifyPasswordValue } from "@/lib/passwords";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/utils";
 
@@ -42,11 +42,11 @@ export function getRequestUserAgent(headers: Headers) {
 }
 
 export async function hashPassword(password: string) {
-  return bcrypt.hash(password, 12);
+  return hashPasswordValue(password);
 }
 
 export async function verifyPassword(password: string, hash: string) {
-  return bcrypt.compare(password, hash);
+  return verifyPasswordValue(password, hash);
 }
 
 export async function authenticateAdmin(email: string, password: string) {
@@ -228,6 +228,16 @@ export async function requireAdmin() {
 
   if (!admin) {
     redirect("/admin/login");
+  }
+
+  return admin;
+}
+
+export async function requireAdminRole(role: AdminRole) {
+  const admin = await requireAdmin();
+
+  if (admin.role !== role) {
+    redirect("/admin");
   }
 
   return admin;

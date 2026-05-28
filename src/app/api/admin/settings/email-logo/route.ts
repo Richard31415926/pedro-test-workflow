@@ -2,7 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
-import { handleApiError, requireAdminApi } from "@/lib/api";
+import { AdminRole } from "@prisma/client";
+
+import { handleApiError, requireAdminRoleWriteApi } from "@/lib/api";
 import { getAppSettings, updateAppSettings } from "@/lib/app-settings";
 
 const ALLOWED_TYPES = new Set([
@@ -11,6 +13,7 @@ const ALLOWED_TYPES = new Set([
   "image/webp",
   "image/svg+xml",
 ]);
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 function extensionForMimeType(mimeType: string) {
   if (mimeType === "image/png") return ".png";
@@ -22,7 +25,7 @@ function extensionForMimeType(mimeType: string) {
 
 export async function POST(request: Request) {
   try {
-    const admin = await requireAdminApi();
+    const admin = await requireAdminRoleWriteApi(request, AdminRole.SUPER_ADMIN);
     if (admin instanceof Response) return admin;
 
     const formData = await request.formData();
@@ -45,6 +48,13 @@ export async function POST(request: Request) {
     const extension = extensionForMimeType(file.type);
     if (!extension) {
       return new Response(JSON.stringify({ error: "Unsupported logo file type." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (file.size > MAX_LOGO_BYTES) {
+      return new Response(JSON.stringify({ error: "Logo must be 2 MB or smaller." }), {
         status: 400,
         headers: { "Content-Type": "application/json" },
       });

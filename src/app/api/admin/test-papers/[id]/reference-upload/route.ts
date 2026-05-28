@@ -3,8 +3,10 @@ import path from "node:path";
 
 import { NextRequest } from "next/server";
 
-import { handleApiError, jsonResponse, requireAdminApi } from "@/lib/api";
+import { handleApiError, jsonResponse, requireAdminWriteApi } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+
+const MAX_REFERENCE_PDF_BYTES = 15 * 1024 * 1024;
 
 function sanitizeFilename(name: string) {
   return name
@@ -20,7 +22,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const admin = await requireAdminApi();
+    const admin = await requireAdminWriteApi(request);
     if (admin instanceof Response) return admin;
 
     const { id } = await params;
@@ -39,7 +41,11 @@ export async function POST(
       throw new Error("A PDF file is required.");
     }
 
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
+    if (file.size > MAX_REFERENCE_PDF_BYTES) {
+      throw new Error("PDF files must be 15 MB or smaller.");
+    }
+
+    if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
       throw new Error("Only PDF files can be uploaded.");
     }
 

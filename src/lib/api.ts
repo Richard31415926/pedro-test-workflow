@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodSchema, ZodError } from "zod";
 
-import { getCurrentAdmin } from "@/lib/auth";
+import { AdminRole } from "@prisma/client";
 
 function getTrustedOrigin() {
   return new URL(process.env.APP_BASE_URL ?? "http://localhost:3002").origin;
@@ -25,6 +25,7 @@ export function assertTrustedOrigin(request: NextRequest | Request) {
 }
 
 export async function requireAdminApi() {
+  const { getCurrentAdmin } = await import("@/lib/auth");
   const admin = await getCurrentAdmin();
 
   if (!admin) {
@@ -34,9 +35,29 @@ export async function requireAdminApi() {
   return admin;
 }
 
+export async function requireAdminRoleApi(role: AdminRole) {
+  const { getCurrentAdmin } = await import("@/lib/auth");
+  const admin = await getCurrentAdmin();
+
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (admin.role !== role) {
+    return NextResponse.json({ error: "Insufficient permissions." }, { status: 403 });
+  }
+
+  return admin;
+}
+
 export async function requireAdminWriteApi(request: NextRequest | Request) {
   assertTrustedOrigin(request);
   return requireAdminApi();
+}
+
+export async function requireAdminRoleWriteApi(request: NextRequest | Request, role: AdminRole) {
+  assertTrustedOrigin(request);
+  return requireAdminRoleApi(role);
 }
 
 export async function parseJson<T>(request: NextRequest, schema: ZodSchema<T>) {
@@ -62,6 +83,10 @@ export function handleApiError(error: unknown) {
           ? 401
         : error.message === "Untrusted request origin."
           ? 403
+          : error.message === "Insufficient permissions."
+            ? 403
+            : error.message === "Too many requests. Please try again later."
+              ? 429
           : error.message === "Too many failed login attempts. Please try again later."
             ? 429
             : 400;
