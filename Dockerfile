@@ -17,12 +17,15 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package.json package-lock.json tsconfig.json ./
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/assets ./assets
+COPY --from=builder ["/app/File to check PEDro accuracy tests_English.xlsx", "./File to check PEDro accuracy tests_English.xlsx"]
+COPY --from=builder ["/app/File to check PEDro accuracy tests_Portuguese.xlsx", "./File to check PEDro accuracy tests_Portuguese.xlsx"]
 COPY --from=builder /app/next.config.ts ./next.config.ts
 
 EXPOSE 3000

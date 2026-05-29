@@ -13,3 +13,8 @@ docs
 ~$*
 .DS_Store
 .env.local
+!File to check PEDro accuracy tests_English.xlsx
+!File to check PEDro accuracy tests_Portuguese.xlsx
+!assets/certificates/pedro-certificate-base.pdf
+!public/reference-materials/
+!public/reference-materials/**

@@ -15,6 +15,85 @@ Production-oriented internal PEDro workflow application built as a clean MVP wit
 - certificate PDF generation
 - follow-up and second-test workflow support
 
+## Teacher local demo on macOS
+
+This is the simplest way for a non-technical tester to run the full system locally.
+
+### What the teacher needs first
+
+The teacher only needs one thing installed manually:
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+Docker Desktop cannot be safely installed by this repository script because macOS requires an interactive installer and system permissions. The teacher should:
+
+1. Download Docker Desktop from the link above.
+2. Install it.
+3. Open Docker Desktop once.
+4. Wait until Docker says it is running.
+
+### How to download the project without Git
+
+1. Open the GitHub repository page.
+2. Click the green `Code` button.
+3. Click `Download ZIP`.
+4. Open the downloaded ZIP in Finder.
+5. Open the extracted folder.
+
+### Start the full PEDro system
+
+The easiest option is to double-click:
+
+- `Run PEDro Local Demo.command`
+
+If macOS warns that the file is from the internet:
+
+1. Right-click `Run PEDro Local Demo.command`
+2. Click `Open`
+3. Click `Open` again
+
+This starts:
+
+- PostgreSQL
+- the PEDro web app
+- the background worker
+- the reminder scheduler
+- Nginx on `http://localhost:3000`
+- Mailpit on `http://localhost:18025`
+
+The first run can take several minutes because Docker images need to be built.
+
+### Manual Terminal fallback
+
+If double-clicking is blocked, open Terminal and run:
+
+```bash
+cd ~/Downloads/pedro-test-workflow-main
+./Run\ PEDro\ Local\ Demo.command
+```
+
+If the ZIP folder has a different name, replace `pedro-test-workflow-main` with the actual extracted folder name.
+
+### Login details
+
+- Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+- Email preview: [http://localhost:18025](http://localhost:18025)
+- Default admin email: `admin@example.com`
+- Default admin password: `ChangeMe123!`
+
+### Stop the local demo
+
+Double-click:
+
+- `Stop PEDro Local Demo.command`
+
+Or run:
+
+```bash
+cd ~/Downloads/pedro-test-workflow-main
+./Stop\ PEDro\ Local\ Demo.command
+```
+
 ## What is included
 
 - Admin dashboard, candidates, attempts, test versions, invitations, email templates, emails, certificates, audit logs
@@ -179,6 +258,12 @@ Run the full production stack:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
+```
+
+For a teacher-friendly local test stack that does not require Node.js or Git on the host machine, use:
+
+```bash
+./Run\ PEDro\ Local\ Demo.command
 ```
 
 Required production environment variables in addition to the existing ones:
