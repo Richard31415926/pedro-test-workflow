@@ -18,7 +18,7 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
-for port in 3000 18025; do
+for port in 3000; do
   if lsof -ti "tcp:$port" >/dev/null 2>&1; then
     echo "Port $port is already in use."
     echo "Close the process using port $port and run this script again."
@@ -54,11 +54,9 @@ done
 echo
 echo "PEDro local demo is ready."
 echo "Admin login: http://localhost:3000/admin/login"
-echo "Email preview (Mailpit): http://localhost:18025"
 echo "Default admin email: admin@example.com"
 echo "Default admin password: ChangeMe123!"
 
 if command -v open >/dev/null 2>&1; then
   open "http://localhost:3000/admin/login"
-  open "http://localhost:18025"
 fi

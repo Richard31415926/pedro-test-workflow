@@ -15,17 +15,17 @@ Production-oriented internal PEDro workflow application built as a clean MVP wit
 - certificate PDF generation
 - follow-up and second-test workflow support
 
-## Teacher local demo on macOS
+## Quick local demo on macOS
 
-This is the simplest way for a non-technical tester to run the full system locally.
+This is the simplest way to run the full system locally.
 
-### What the teacher needs first
+### What you need first
 
-The teacher only needs one thing installed manually:
+You only need one thing installed manually:
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 
-Docker Desktop cannot be safely installed by this repository script because macOS requires an interactive installer and system permissions. The teacher should:
+Docker Desktop cannot be safely installed by this repository script because macOS requires an interactive installer and system permissions. You should:
 
 1. Download Docker Desktop from the link above.
 2. Install it.
@@ -59,7 +59,6 @@ This starts:
 - the background worker
 - the reminder scheduler
 - Nginx on `http://localhost:3000`
-- Mailpit on `http://localhost:18025`
 
 The first run can take several minutes because Docker images need to be built.
 
@@ -77,7 +76,6 @@ If the ZIP folder has a different name, replace `pedro-test-workflow-main` with 
 ### Login details
 
 - Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
-- Email preview: [http://localhost:18025](http://localhost:18025)
 - Default admin email: `admin@example.com`
 - Default admin password: `ChangeMe123!`
 
@@ -260,7 +258,7 @@ Run the full production stack:
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-For a teacher-friendly local test stack that does not require Node.js or Git on the host machine, use:
+For a simple local test stack that does not require Node.js or Git on the host machine, use:
 
 ```bash
 ./Run\ PEDro\ Local\ Demo.command

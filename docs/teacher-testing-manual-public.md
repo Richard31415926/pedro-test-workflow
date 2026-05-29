@@ -9,9 +9,9 @@ This manual is for staff who are testing the current PEDro workflow prototype fo
 
 The current test deployment is exposed through a temporary Cloudflare tunnel:
 
-- Main entry: [https://merry-efficient-call-shuttle.trycloudflare.com](https://merry-efficient-call-shuttle.trycloudflare.com)
-- Admin login: [https://merry-efficient-call-shuttle.trycloudflare.com/admin/login](https://merry-efficient-call-shuttle.trycloudflare.com/admin/login)
-- Workflow diagram: [https://merry-efficient-call-shuttle.trycloudflare.com/diagrams/pedro-workflow-business-flow.svg](https://merry-efficient-call-shuttle.trycloudflare.com/diagrams/pedro-workflow-business-flow.svg)
+- Main entry: [https://lovely-seal-nominated-legislature.trycloudflare.com](https://lovely-seal-nominated-legislature.trycloudflare.com)
+- Admin login: [https://lovely-seal-nominated-legislature.trycloudflare.com/admin/login](https://lovely-seal-nominated-legislature.trycloudflare.com/admin/login)
+- Workflow diagram: [https://lovely-seal-nominated-legislature.trycloudflare.com/diagrams/pedro-workflow-business-flow.svg](https://lovely-seal-nominated-legislature.trycloudflare.com/diagrams/pedro-workflow-business-flow.svg)
 
 Important:
 
@@ -66,7 +66,7 @@ For functional testing, the fastest path is to use the admin testing page.
 
 Open:
 
-- [https://merry-efficient-call-shuttle.trycloudflare.com/admin/testing](https://merry-efficient-call-shuttle.trycloudflare.com/admin/testing)
+- [https://lovely-seal-nominated-legislature.trycloudflare.com/admin/testing](https://lovely-seal-nominated-legislature.trycloudflare.com/admin/testing)
 
 This page lets you generate realistic test scenarios without manually completing every PEDro item.
 
@@ -94,13 +94,13 @@ These links are stable for the currently active test versions.
 
 ### English
 
-- First test: [https://merry-efficient-call-shuttle.trycloudflare.com/submission/version/cmn7cyff5000ijk8zu1w73m0v](https://merry-efficient-call-shuttle.trycloudflare.com/submission/version/cmn7cyff5000ijk8zu1w73m0v)
-- Second test: [https://merry-efficient-call-shuttle.trycloudflare.com/second-test/version/cmn7cyffm002djk8z1xsl3wk0](https://merry-efficient-call-shuttle.trycloudflare.com/second-test/version/cmn7cyffm002djk8z1xsl3wk0)
+- First test: [https://lovely-seal-nominated-legislature.trycloudflare.com/submission/version/cmn7cyff5000ijk8zu1w73m0v](https://lovely-seal-nominated-legislature.trycloudflare.com/submission/version/cmn7cyff5000ijk8zu1w73m0v)
+- Second test: [https://lovely-seal-nominated-legislature.trycloudflare.com/second-test/version/cmn7cyffm002djk8z1xsl3wk0](https://lovely-seal-nominated-legislature.trycloudflare.com/second-test/version/cmn7cyffm002djk8z1xsl3wk0)
 
 ### Portuguese
 
-- First test: [https://merry-efficient-call-shuttle.trycloudflare.com/submission/version/cmp5qo4zu000ijkiljbgr72jr](https://merry-efficient-call-shuttle.trycloudflare.com/submission/version/cmp5qo4zu000ijkiljbgr72jr)
-- Second test: [https://merry-efficient-call-shuttle.trycloudflare.com/second-test/version/cmp5qo509002djkil1anqxxw4](https://merry-efficient-call-shuttle.trycloudflare.com/second-test/version/cmp5qo509002djkil1anqxxw4)
+- First test: [https://lovely-seal-nominated-legislature.trycloudflare.com/submission/version/cmp5qo4zu000ijkiljbgr72jr](https://lovely-seal-nominated-legislature.trycloudflare.com/submission/version/cmp5qo4zu000ijkiljbgr72jr)
+- Second test: [https://lovely-seal-nominated-legislature.trycloudflare.com/second-test/version/cmp5qo509002djkil1anqxxw4](https://lovely-seal-nominated-legislature.trycloudflare.com/second-test/version/cmp5qo509002djkil1anqxxw4)
 
 ## 7. Recommended test scenarios
 

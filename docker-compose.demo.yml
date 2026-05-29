@@ -17,8 +17,6 @@ services:
   mailpit:
     image: axllent/mailpit:v1.27
     restart: unless-stopped
-    ports:
-      - "18025:8025"
 
   app:
     build:
@@ -33,8 +31,8 @@ services:
       NODE_ENV: production
       PORT: 3000
       APP_BASE_URL: http://localhost:3000
-      ADMIN_SESSION_SECRET: teacher-local-admin-session-secret
-      INTERNAL_JOB_SECRET: teacher-local-internal-job-secret
+      ADMIN_SESSION_SECRET: local-demo-admin-session-secret
+      INTERNAL_JOB_SECRET: local-demo-internal-job-secret
       SEED_ADMIN_EMAIL: admin@example.com
       SEED_ADMIN_PASSWORD: ChangeMe123!
       SEED_ADMIN_NAME: PEDro Admin
@@ -88,8 +86,8 @@ services:
       NODE_ENV: production
       WORKER_CONCURRENCY: 2
       APP_BASE_URL: http://localhost:3000
-      ADMIN_SESSION_SECRET: teacher-local-admin-session-secret
-      INTERNAL_JOB_SECRET: teacher-local-internal-job-secret
+      ADMIN_SESSION_SECRET: local-demo-admin-session-secret
+      INTERNAL_JOB_SECRET: local-demo-internal-job-secret
       SEED_ADMIN_EMAIL: admin@example.com
       SEED_ADMIN_PASSWORD: ChangeMe123!
       SEED_ADMIN_NAME: PEDro Admin
@@ -121,7 +119,7 @@ services:
       app:
         condition: service_healthy
     environment:
-      INTERNAL_JOB_SECRET: teacher-local-internal-job-secret
+      INTERNAL_JOB_SECRET: local-demo-internal-job-secret
       SCHEDULER_INTERVAL_SECONDS: 900
     command:
       - sh
