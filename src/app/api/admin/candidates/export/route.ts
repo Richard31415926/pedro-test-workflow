@@ -36,6 +36,10 @@ export async function GET(request: Request) {
             attempts: true,
           },
         },
+        emails: {
+          orderBy: [{ createdAt: "desc" }],
+          take: 1,
+        },
         attempts: {
           orderBy: [{ createdAt: "desc" }],
           take: 1,
@@ -62,7 +66,7 @@ export async function GET(request: Request) {
         registrationSubmittedAt: candidate.profile?.submittedAt ?? null,
         latestAttemptStatus: candidate.attempts[0]?.status ?? null,
         latestResultBand: candidate.attempts[0]?.resultBand ?? null,
-        latestErrorCount: candidate.attempts[0]?.totalErrors ?? null,
+        latestEmailStatus: candidate.emails[0]?.status ?? null,
         latestAttemptSubmittedAt: candidate.attempts[0]?.submittedAt ?? null,
       })),
     );

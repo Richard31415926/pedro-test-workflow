@@ -165,46 +165,6 @@ export default async function AdminDashboardPage() {
         <section className="surface section">
           <div className="page-header" style={{ marginBottom: 12 }}>
             <div>
-              <h2 style={{ fontSize: "1.2rem" }}>Certificate-ready</h2>
-            </div>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Candidate</th>
-                  <th>Band</th>
-                  <th>Scored</th>
-                </tr>
-              </thead>
-              <tbody>
-                {readyAttempts.map((attempt) => (
-                  <tr key={attempt.id}>
-                    <td>
-                      <Link href={`/admin/attempts/${attempt.id}`}>{attempt.candidate.fullName}</Link>
-                      <div className="muted">{attempt.testVersion.name}</div>
-                    </td>
-                    <td>
-                      <StatusBadge value={attempt.resultBand} />
-                    </td>
-                    <td>{formatDateTime(attempt.scoredAt)}</td>
-                  </tr>
-                ))}
-                {readyAttempts.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="muted">
-                      No certificate-ready attempts.
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="surface section">
-          <div className="page-header" style={{ marginBottom: 12 }}>
-            <div>
               <h2 style={{ fontSize: "1.2rem" }}>Draft emails</h2>
             </div>
             <Link className="button-secondary" href="/admin/emails">
@@ -234,6 +194,46 @@ export default async function AdminDashboardPage() {
                   <tr>
                     <td colSpan={3} className="muted">
                       No draft emails need review.
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="surface section">
+          <div className="page-header" style={{ marginBottom: 12 }}>
+            <div>
+              <h2 style={{ fontSize: "1.2rem" }}>Certificate-ready</h2>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Band</th>
+                  <th>Scored</th>
+                </tr>
+              </thead>
+              <tbody>
+                {readyAttempts.map((attempt) => (
+                  <tr key={attempt.id}>
+                    <td>
+                      <Link href={`/admin/attempts/${attempt.id}`}>{attempt.candidate.fullName}</Link>
+                      <div className="muted">{attempt.testVersion.name}</div>
+                    </td>
+                    <td>
+                      <StatusBadge value={attempt.resultBand} />
+                    </td>
+                    <td>{formatDateTime(attempt.scoredAt)}</td>
+                  </tr>
+                ))}
+                {readyAttempts.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="muted">
+                      No certificate-ready attempts.
                     </td>
                   </tr>
                 ) : null}

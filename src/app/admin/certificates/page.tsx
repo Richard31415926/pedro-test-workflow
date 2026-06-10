@@ -1,13 +1,31 @@
 import Link from "next/link";
 
+import { Prisma } from "@prisma/client";
+
 import { AdminShell } from "@/components/admin-shell";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 
-export default async function CertificatesPage() {
+export default async function CertificatesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const admin = await requireAdmin();
+  const params = (await searchParams) ?? {};
+  const query = typeof params.q === "string" ? params.q.trim() : "";
+  const filter: Prisma.CertificateWhereInput | undefined = query
+    ? {
+        OR: [
+          { candidate: { fullName: { contains: query, mode: Prisma.QueryMode.insensitive } } },
+          { certificateNumber: { contains: query, mode: Prisma.QueryMode.insensitive } },
+          { issuedName: { contains: query, mode: Prisma.QueryMode.insensitive } },
+        ],
+      }
+    : undefined;
   const certificates = await prisma.certificate.findMany({
+    where: filter,
     include: {
       candidate: true,
       testAttempt: true,
@@ -24,6 +42,19 @@ export default async function CertificatesPage() {
         </div>
       </div>
       <section className="surface section">
+        <form className="actions" method="get">
+          <input
+            defaultValue={query}
+            name="q"
+            placeholder="Search by candidate name, issued name, or certificate number"
+            style={{ minWidth: 360 }}
+          />
+          <button className="button-secondary" type="submit">
+            Search
+          </button>
+        </form>
+      </section>
+      <section className="surface section" style={{ marginTop: 18 }}>
         <div className="table-wrap">
           <table>
             <thead>

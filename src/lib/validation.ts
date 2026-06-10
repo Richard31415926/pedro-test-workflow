@@ -37,9 +37,51 @@ export const adminCreateSchema = z.object({
   role: z.enum(["SUPER_ADMIN", "STAFF"]),
 });
 
+export const adminUpdateSchema = z.object({
+  fullName: z.string().trim().min(2).max(200),
+  email: z.string().email(),
+  password: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .refine(
+      (value) =>
+        !value ||
+        (value.length >= 12 &&
+          /[a-z]/.test(value) &&
+          /[A-Z]/.test(value) &&
+          /[0-9]/.test(value)),
+      "Password must be at least 12 characters and include lowercase, uppercase, and numeric characters.",
+    ),
+  role: z.enum(["SUPER_ADMIN", "STAFF"]),
+});
+
 export const adminStatusUpdateSchema = z.object({
   isActive: z.boolean(),
 });
+
+export const adminForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+
+export const adminResetPasswordSchema = z
+  .object({
+    token: z.string().min(20).max(500),
+    password: z
+      .string()
+      .min(12, "Password must be at least 12 characters.")
+      .max(200)
+      .regex(/[a-z]/, "Password must include a lowercase letter.")
+      .regex(/[A-Z]/, "Password must include an uppercase letter.")
+      .regex(/[0-9]/, "Password must include a number."),
+    confirmPassword: z.string().min(12).max(200),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
 
 export const candidateCreateSchema = z.object({
   fullName: z.string().min(2).max(200),

@@ -16,7 +16,7 @@ except ModuleNotFoundError as error:
     ) from error
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE = ROOT / 'PEDro training certificate template final.docx'
+TEMPLATE = ROOT / 'resources' / 'certificates' / 'PEDro training certificate template final.docx'
 OUT_DIR = ROOT / 'assets' / 'certificates'
 TMP_DIR = ROOT / 'storage' / 'certificates' / '_template_build'
 

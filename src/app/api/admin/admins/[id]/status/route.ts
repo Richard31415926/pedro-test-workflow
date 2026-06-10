@@ -15,9 +15,36 @@ export async function PATCH(
 
     const { id } = await params;
     const body = adminStatusUpdateSchema.parse(await request.json());
+    const existing = await prisma.admin.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isActive: true,
+      },
+    });
+
+    if (!existing) {
+      throw new Error("Admin account not found.");
+    }
 
     if (actor.id === id && body.isActive === false) {
       throw new Error("You cannot deactivate your own admin account.");
+    }
+
+    if (existing.role === AdminRole.SUPER_ADMIN && existing.isActive && body.isActive === false) {
+      const remainingCount = await prisma.admin.count({
+        where: {
+          role: AdminRole.SUPER_ADMIN,
+          isActive: true,
+          id: { not: id },
+        },
+      });
+
+      if (remainingCount === 0) {
+        throw new Error("At least one active Full admin account must remain.");
+      }
     }
 
     const updated = await prisma.admin.update({

@@ -39,6 +39,10 @@ export default async function SelectedCandidatesPage({
               attempts: true,
             },
           },
+          emails: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
           attempts: {
             orderBy: { createdAt: "desc" },
             take: 1,
@@ -75,6 +79,7 @@ export default async function SelectedCandidatesPage({
                   <th>Attempt count</th>
                   <th>Latest test status</th>
                   <th>Latest band</th>
+                  <th>Email status</th>
                   <th>Registered</th>
                 </tr>
               </thead>
@@ -99,6 +104,9 @@ export default async function SelectedCandidatesPage({
                     </td>
                     <td>
                       <StatusBadge value={candidate.attempts[0]?.resultBand ?? null} />
+                    </td>
+                    <td>
+                      <StatusBadge value={candidate.emails[0]?.status ?? null} />
                     </td>
                     <td>{candidate.profile ? formatDateTime(candidate.profile.submittedAt) : "—"}</td>
                   </tr>

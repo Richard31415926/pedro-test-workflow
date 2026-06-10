@@ -29,6 +29,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/pedro_workflow?schema=public
       NODE_ENV: production
+      ENABLE_ADMIN_TESTING_TOOLS: "true"
       PORT: 3000
       APP_BASE_URL: http://localhost:3000
       ADMIN_SESSION_SECRET: local-demo-admin-session-secret
@@ -45,8 +46,8 @@ services:
       SMTP_USER: ""
       SMTP_PASS: ""
       CANDIDATE_EMAIL_DELIVERY_MODE: admin_forward
-      CANDIDATE_EMAIL_FORWARD_INBOX: pedro-demo@localhost
-      ADMIN_NOTIFICATION_EMAILS: pedro-admin@localhost
+      CANDIDATE_EMAIL_FORWARD_INBOX: pedro-demo@example.test
+      ADMIN_NOTIFICATION_EMAILS: pedro-admin@example.test
       FILEMAKER_BASE_URL: ""
       FILEMAKER_DATABASE: ""
       FILEMAKER_LAYOUT: ""
@@ -84,6 +85,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/pedro_workflow?schema=public
       NODE_ENV: production
+      ENABLE_ADMIN_TESTING_TOOLS: "true"
       WORKER_CONCURRENCY: 2
       APP_BASE_URL: http://localhost:3000
       ADMIN_SESSION_SECRET: local-demo-admin-session-secret
@@ -100,8 +102,8 @@ services:
       SMTP_USER: ""
       SMTP_PASS: ""
       CANDIDATE_EMAIL_DELIVERY_MODE: admin_forward
-      CANDIDATE_EMAIL_FORWARD_INBOX: pedro-demo@localhost
-      ADMIN_NOTIFICATION_EMAILS: pedro-admin@localhost
+      CANDIDATE_EMAIL_FORWARD_INBOX: pedro-demo@example.test
+      ADMIN_NOTIFICATION_EMAILS: pedro-admin@example.test
       FILEMAKER_BASE_URL: ""
       FILEMAKER_DATABASE: ""
       FILEMAKER_LAYOUT: ""

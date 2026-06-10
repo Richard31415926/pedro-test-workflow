@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 import {
   assertAdminLoginAllowed,
@@ -108,6 +109,9 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
         <button className="button" type="submit">
           Sign in
         </button>
+        <div className="muted" style={{ textAlign: "center" }}>
+          <Link href="/admin/forgot-password">Forgot password?</Link>
+        </div>
       </form>
     </main>
   );

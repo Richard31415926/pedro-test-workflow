@@ -91,32 +91,61 @@ function drawCenteredField(params: {
   text: string;
   font: import("pdf-lib").PDFFont;
 }) {
+  const lines = params.text.split("\n").map((line) => line.trim()).filter(Boolean);
+  const textToMeasure = lines.length > 0 ? lines : [params.text];
+  const widestLine = textToMeasure.reduce((widest, line) => {
+    return params.font.widthOfTextAtSize(line, params.layout.fontSize) >
+      params.font.widthOfTextAtSize(widest, params.layout.fontSize)
+      ? line
+      : widest;
+  }, textToMeasure[0]);
   const fontSize = fitFontSize({
-    text: params.text,
+    text: widestLine,
     font: params.font,
     targetSize: params.layout.fontSize,
     maxWidth: params.layout.clearWidth - 8,
   });
-  const textWidth = params.font.widthOfTextAtSize(params.text, fontSize);
-  const x = params.layout.centerX - textWidth / 2;
+  const lineHeight = fontSize * 1.15;
+  const blockHeight = Math.max(params.layout.clearHeight, lineHeight * textToMeasure.length + 12);
   const rectX = params.layout.centerX - params.layout.clearWidth / 2;
-  const rectY = params.layout.baselineY - 6;
+  const rectY = params.layout.baselineY - 6 - (blockHeight - params.layout.clearHeight) / 2;
 
   params.page.drawRectangle({
     x: rectX,
     y: rectY,
     width: params.layout.clearWidth,
-    height: params.layout.clearHeight,
+    height: blockHeight,
     color: rgb(1, 1, 1),
     borderWidth: 0,
   });
 
-  params.page.drawText(params.text, {
-    x,
-    y: params.layout.baselineY,
-    size: fontSize,
-    font: params.font,
-    color: rgb(0, 0, 0),
+  if (textToMeasure.length === 1) {
+    const textWidth = params.font.widthOfTextAtSize(textToMeasure[0], fontSize);
+    const x = params.layout.centerX - textWidth / 2;
+
+    params.page.drawText(textToMeasure[0], {
+      x,
+      y: params.layout.baselineY,
+      size: fontSize,
+      font: params.font,
+      color: rgb(0, 0, 0),
+    });
+
+    return;
+  }
+
+  textToMeasure.forEach((line, index) => {
+    const textWidth = params.font.widthOfTextAtSize(line, fontSize);
+    const x = params.layout.centerX - textWidth / 2;
+    const y = params.layout.baselineY - lineHeight * index;
+
+    params.page.drawText(line, {
+      x,
+      y,
+      size: fontSize,
+      font: params.font,
+      color: rgb(0, 0, 0),
+    });
   });
 }
 

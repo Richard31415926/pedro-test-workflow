@@ -32,30 +32,32 @@ type SheetConfig = {
   language: string;
 };
 
+const WORKBOOKS_DIR = path.join("resources", "workbooks");
+
 const SHEET_CONFIGS: SheetConfig[] = [
   {
-    workbookFile: "File to check PEDro accuracy tests_English.xlsx",
+    workbookFile: path.join(WORKBOOKS_DIR, "File to check PEDro accuracy tests_English.xlsx"),
     sheetName: "English test 1",
     attemptType: TestAttemptType.FIRST_TEST,
     name: "English Accuracy Test 1",
     language: "English",
   },
   {
-    workbookFile: "File to check PEDro accuracy tests_English.xlsx",
+    workbookFile: path.join(WORKBOOKS_DIR, "File to check PEDro accuracy tests_English.xlsx"),
     sheetName: "English test 2",
     attemptType: TestAttemptType.SECOND_TEST,
     name: "English Accuracy Test 2",
     language: "English",
   },
   {
-    workbookFile: "File to check PEDro accuracy tests_Portuguese.xlsx",
+    workbookFile: path.join(WORKBOOKS_DIR, "File to check PEDro accuracy tests_Portuguese.xlsx"),
     sheetName: "Portuguese test 1",
     attemptType: TestAttemptType.FIRST_TEST,
     name: "Portuguese Accuracy Test 1",
     language: "Portuguese",
   },
   {
-    workbookFile: "File to check PEDro accuracy tests_Portuguese.xlsx",
+    workbookFile: path.join(WORKBOOKS_DIR, "File to check PEDro accuracy tests_Portuguese.xlsx"),
     sheetName: "Portuguese test 2",
     attemptType: TestAttemptType.SECOND_TEST,
     name: "Portuguese Accuracy Test 2",
@@ -102,8 +104,7 @@ export function loadSeedVersionsFromWorkbook(basePath = process.cwd()): SeedVers
 
   return SHEET_CONFIGS.map((config) => {
     const workbook =
-      workbooks.get(config.workbookFile) ??
-      XLSX.readFile(path.join(basePath, config.workbookFile));
+      workbooks.get(config.workbookFile) ?? XLSX.readFile(path.join(basePath, config.workbookFile));
 
     workbooks.set(config.workbookFile, workbook);
 

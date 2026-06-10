@@ -132,7 +132,6 @@ export default async function VolunteerProfilesPage({
                   <th>Articles / month</th>
                   <th>Training program</th>
                   <th>Source attempt</th>
-                  <th>FileMaker sync</th>
                   <th>Submitted</th>
                   <th>Export</th>
                 </tr>
@@ -159,9 +158,6 @@ export default async function VolunteerProfilesPage({
                     <td>{application.articlesPerMonth}</td>
                     <td>{application.trainingProgramLanguage}</td>
                     <td>{application.volunteerInvitation.sourceAttempt?.attemptNumber ?? "—"}</td>
-                    <td>
-                      <StatusBadge value={application.fileMakerSyncStatus} />
-                    </td>
                     <td>{formatDateTime(application.submittedAt)}</td>
                     <td>
                       <a
@@ -175,7 +171,7 @@ export default async function VolunteerProfilesPage({
                 ))}
                 {applications.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="muted">
+                    <td colSpan={8} className="muted">
                       No post-pass rater applications matched the current search.
                     </td>
                   </tr>

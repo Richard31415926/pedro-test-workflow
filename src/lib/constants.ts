@@ -32,4 +32,4 @@ export const EMAIL_TEMPLATE_PLACEHOLDERS = [
 ];
 
 export const DEFAULT_CERTIFICATE_REASON =
-  "for successfully completing the PEDro scale training program and satisfying the accuracy criterion.";
+  "PEDro scale training program\n(including passing the PEDro scale accuracy test)";

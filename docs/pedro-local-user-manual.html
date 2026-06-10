@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PEDro Local User Manual</title>
+    <style>
+      :root {
+        --blue: #0f5cab;
+        --orange: #ef6724;
+        --ink: #1f2937;
+        --muted: #5b6674;
+        --paper: #ffffff;
+        --line: #d9e2ec;
+        --bg: #f6f9fc;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.55;
+      }
+
+      main {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 36px 42px 64px;
+        background: var(--paper);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 4px solid var(--blue);
+        padding-bottom: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand-mark {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--orange) 0 25%, transparent 25% 100%),
+          conic-gradient(from 20deg, var(--blue) 0 72%, transparent 72% 100%);
+        border: 10px solid var(--paper);
+        box-shadow: inset 0 0 0 14px var(--blue);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        color: var(--blue);
+      }
+
+      .subtitle {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      h2 {
+        margin: 28px 0 10px;
+        font-size: 20px;
+        color: var(--blue);
+      }
+
+      p,
+      li {
+        font-size: 14px;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0 0 20px;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      pre {
+        background: #f7fafc;
+        border: 1px solid var(--line);
+        border-left: 5px solid var(--orange);
+        padding: 14px 16px;
+        border-radius: 10px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 13px;
+      }
+
+      .box {
+        border: 1px solid var(--line);
+        background: #fbfdff;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-top: 10px;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        main {
+          max-width: none;
+          padding: 20px 28px 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>PEDro Local User Manual</h1>
+          <p class="subtitle">Local packaged stack reference for the PEDro Test Workflow system</p>
+        </div>
+      </section>
+
+      <h2>Overview</h2>
+      <p>
+        This manual explains how to run and use the PEDro Test Workflow system on a local machine
+        using the packaged local demo stack. The local stack opens the application through
+        <code>http://localhost:3000</code>.
+      </p>
+
+      <h2>What you need</h2>
+      <div class="box">
+        <p>You need Docker Desktop for macOS.</p>
+        <ol>
+          <li>Install Docker Desktop.</li>
+          <li>Open Docker Desktop.</li>
+          <li>Wait until Docker shows that it is running.</li>
+        </ol>
+      </div>
+
+      <h2>Project contents</h2>
+      <ul>
+        <li>the PEDro web application</li>
+        <li>PostgreSQL</li>
+        <li>the background worker</li>
+        <li>the reminder scheduler</li>
+        <li>Nginx for the local entry point</li>
+      </ul>
+
+      <h2>Start the local system</h2>
+      <div class="two-col">
+        <div class="box">
+          <p><strong>Finder</strong></p>
+          <p>Double-click <code>Run PEDro Local Demo.command</code>.</p>
+          <p class="muted">
+            If macOS shows a warning, right-click the file, choose <code>Open</code>, and confirm.
+          </p>
+        </div>
+        <div class="box">
+          <p><strong>Terminal</strong></p>
+          <pre>cd ~/Downloads/pedro-test-workflow-main
+./Run\ PEDro\ Local\ Demo.command</pre>
+        </div>
+      </div>
+
+      <h2>What the startup script does</h2>
+      <ol>
+        <li>Starts Docker services.</li>
+        <li>Builds the local containers if needed.</li>
+        <li>Runs database migrations.</li>
+        <li>Seeds the initial data.</li>
+        <li>Starts the web app, worker, scheduler, and reverse proxy.</li>
+      </ol>
+      <p class="muted">The first run can take several minutes.</p>
+
+      <h2>Local addresses</h2>
+      <div class="two-col">
+        <div class="box">
+          <p><strong>Main system entry</strong></p>
+          <p><code>http://localhost:3000</code></p>
+        </div>
+        <div class="box">
+          <p><strong>Admin login</strong></p>
+          <p><code>http://localhost:3000/admin/login</code></p>
+        </div>
+      </div>
+
+      <h2>Default admin login</h2>
+      <div class="box">
+        <p>Email: <code>admin@example.com</code></p>
+        <p>Password: <code>ChangeMe123!</code></p>
+      </div>
+
+      <h2>Main workflow areas</h2>
+      <ul>
+        <li>Dashboard</li>
+        <li>Candidates</li>
+        <li>Test links</li>
+        <li>Email status</li>
+        <li>Certificates</li>
+        <li>Raters</li>
+        <li>Admin console</li>
+        <li>Test versions</li>
+        <li>Email templates</li>
+        <li>Settings</li>
+        <li>Testing</li>
+        <li>Audit logs</li>
+      </ul>
+
+      <h2>Candidate testing links</h2>
+      <p>
+        The system includes fixed first-test links in English and Portuguese. These can be copied
+        from the admin interface and used to start candidate testing.
+      </p>
+
+      <h2>Email behavior</h2>
+      <p>
+        The system generates candidate-facing emails, admin reminders, and workflow follow-up
+        messages. In local testing, email behavior depends on the current environment
+        configuration.
+      </p>
+
+      <h2>Stop the local system</h2>
+      <div class="two-col">
+        <div class="box">
+          <p><strong>Finder</strong></p>
+          <p>Double-click <code>Stop PEDro Local Demo.command</code>.</p>
+        </div>
+        <div class="box">
+          <p><strong>Terminal</strong></p>
+          <pre>cd ~/Downloads/pedro-test-workflow-main
+./Stop\ PEDro\ Local\ Demo.command</pre>
+        </div>
+      </div>
+
+      <h2>Manual development mode</h2>
+      <p>
+        The project also supports manual development mode through
+        <code>npm run dev -- --port 3002</code>. This mode is intended for development and
+        debugging. For ordinary local testing, use the packaged local stack on
+        <code>http://localhost:3000</code>.
+      </p>
+    </main>
+  </body>
+</html>

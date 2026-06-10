@@ -19,7 +19,7 @@ export type CandidateCsvExportInput = {
   registrationSubmittedAt: Date | string | null;
   latestAttemptStatus: string | null;
   latestResultBand: string | null;
-  latestErrorCount: number | null;
+  latestEmailStatus: string | null;
   latestAttemptSubmittedAt: Date | string | null;
 };
 
@@ -35,7 +35,7 @@ const CANDIDATE_CSV_HEADERS = [
   "Registration submitted",
   "Latest test status",
   "Latest result band",
-  "Latest error count",
+  "Email status",
   "Latest attempt submitted",
 ] as const;
 
@@ -60,7 +60,7 @@ export function buildCandidateCsvFile(candidates: CandidateCsvExportInput[]) {
         : "",
       candidate.latestAttemptStatus ?? "",
       candidate.latestResultBand ?? "",
-      candidate.latestErrorCount ?? "",
+      candidate.latestEmailStatus ?? "",
       candidate.latestAttemptSubmittedAt
         ? new Date(candidate.latestAttemptSubmittedAt).toISOString()
         : "",

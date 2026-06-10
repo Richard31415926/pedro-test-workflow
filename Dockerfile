@@ -24,8 +24,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/assets ./assets
-COPY --from=builder ["/app/File to check PEDro accuracy tests_English.xlsx", "./File to check PEDro accuracy tests_English.xlsx"]
-COPY --from=builder ["/app/File to check PEDro accuracy tests_Portuguese.xlsx", "./File to check PEDro accuracy tests_Portuguese.xlsx"]
+COPY --from=builder /app/resources ./resources
 COPY --from=builder /app/next.config.ts ./next.config.ts
 
 EXPOSE 3000

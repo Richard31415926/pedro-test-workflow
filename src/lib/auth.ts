@@ -14,6 +14,7 @@ const SESSION_TOUCH_INTERVAL_MS = 1000 * 60 * 5;
 const LOGIN_THROTTLE_WINDOW_MS = 1000 * 60 * 15;
 const LOGIN_THROTTLE_MAX_FAILURES = 5;
 const LOGIN_THROTTLE_LOCK_MS = 1000 * 60 * 15;
+const PASSWORD_RESET_MAX_AGE_MS = 1000 * 60 * 60;
 
 function hashToken(value: string) {
   return createHash("sha256").update(value).digest("hex");
@@ -185,6 +186,79 @@ export async function revokeSessionToken(token: string | null | undefined) {
       revokedAt: new Date(),
     },
   });
+}
+
+export async function revokeAdminSessions(adminId: string) {
+  await prisma.adminSession.updateMany({
+    where: {
+      adminId,
+      revokedAt: null,
+    },
+    data: {
+      revokedAt: new Date(),
+    },
+  });
+}
+
+export async function createAdminPasswordResetToken(adminId: string) {
+  const token = generateSessionToken();
+  const tokenHash = hashToken(token);
+  const expiresAt = new Date(Date.now() + PASSWORD_RESET_MAX_AGE_MS);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.adminPasswordResetToken.updateMany({
+      where: {
+        adminId,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      data: {
+        usedAt: new Date(),
+      },
+    });
+
+    await tx.adminPasswordResetToken.create({
+      data: {
+        adminId,
+        tokenHash,
+        expiresAt,
+      },
+    });
+  });
+
+  return { token, expiresAt };
+}
+
+export async function getAdminPasswordResetTokenRecord(token: string) {
+  return prisma.adminPasswordResetToken.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { admin: true },
+  });
+}
+
+export async function consumeAdminPasswordResetToken(token: string, password: string) {
+  const record = await getAdminPasswordResetTokenRecord(token);
+
+  if (!record || record.usedAt || record.expiresAt <= new Date() || !record.admin.isActive) {
+    throw new Error("This password reset link is invalid or has expired.");
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.admin.update({
+      where: { id: record.adminId },
+      data: { passwordHash },
+    });
+
+    await tx.adminPasswordResetToken.update({
+      where: { id: record.id },
+      data: { usedAt: new Date() },
+    });
+  });
+
+  await revokeAdminSessions(record.adminId);
+  return record.admin;
 }
 
 export async function getCurrentAdminSession() {

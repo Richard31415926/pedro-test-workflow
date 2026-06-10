@@ -62,6 +62,14 @@ This starts:
 
 The first run can take several minutes because Docker images need to be built.
 
+This local demo stack uses:
+
+- `http://localhost:3000` for the browser entry point
+
+It does **not** use `http://localhost:3002`.
+
+On macOS, the script will try to open the admin login page automatically. If that does not happen, open it manually in your browser.
+
 ### Manual Terminal fallback
 
 If double-clicking is blocked, open Terminal and run:
@@ -78,6 +86,11 @@ If the ZIP folder has a different name, replace `pedro-test-workflow-main` with 
 - Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 - Default admin email: `admin@example.com`
 - Default admin password: `ChangeMe123!`
+
+Important:
+
+- `localhost:3000` is for the packaged local demo stack started by the `.command` script or `docker-compose.demo.yml`
+- `localhost:3002` is only used for manual development mode when running `npm run dev -- --port 3002`
 
 ### Stop the local demo
 

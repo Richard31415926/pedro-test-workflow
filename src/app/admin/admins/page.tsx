@@ -23,7 +23,7 @@ export default async function AdminsPage() {
       <div className="page-header">
         <div>
           <h2>Admins</h2>
-          <p>Manage administrator accounts and restrict privileged access to super admins.</p>
+          <p>Manage administrator accounts and restrict privileged access to Full admins.</p>
         </div>
       </div>
       <AdminManagement
