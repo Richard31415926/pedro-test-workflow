@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 type Option = {
   id: string;
   name: string;
@@ -33,7 +35,7 @@ export function InvitationForm({ testVersions }: { testVersions: Option[] }) {
     setResult(null);
 
     startTransition(async () => {
-      const response = await fetch("/api/admin/invitations", {
+      const response = await adminFetch("/api/admin/invitations", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

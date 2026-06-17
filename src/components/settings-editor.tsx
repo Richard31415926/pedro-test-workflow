@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 type EditablePublicCopyForm = {
   firstTestHeading: string;
   secondTestHeading: string;
@@ -189,7 +191,7 @@ export function SettingsEditor({ initialValue }: { initialValue: SettingsFormVal
     setSuccess(null);
 
     startTransition(async () => {
-      const response = await fetch("/api/admin/settings", {
+      const response = await adminFetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(value),
@@ -215,7 +217,7 @@ export function SettingsEditor({ initialValue }: { initialValue: SettingsFormVal
     const formData = new FormData();
     formData.set("file", file);
 
-    const response = await fetch("/api/admin/settings/email-logo", {
+    const response = await adminFetch("/api/admin/settings/email-logo", {
       method: "POST",
       body: formData,
     });

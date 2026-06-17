@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { formatAdminRole } from "@/lib/admins";
+import { adminFetch } from "@/lib/client/csrf";
 
 type AdminRecord = {
   id: string;
@@ -60,7 +61,7 @@ export function AdminManagement({
     setSuccess(null);
 
     startTransition(async () => {
-      const response = await fetch(`/api/admin/admins/${adminId}/status`, {
+      const response = await adminFetch(`/api/admin/admins/${adminId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive }),
@@ -81,7 +82,7 @@ export function AdminManagement({
     setSuccess(null);
 
     startTransition(async () => {
-      const response = await fetch(
+      const response = await adminFetch(
         editingAdminId ? `/api/admin/admins/${editingAdminId}` : "/api/admin/admins",
         {
           method: editingAdminId ? "PATCH" : "POST",

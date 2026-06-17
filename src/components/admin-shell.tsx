@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Admin, AdminRole } from "@prisma/client";
 
 import { getBrandingSettings } from "@/lib/app-settings";
+import { getCurrentCsrfToken } from "@/lib/auth";
+import { CSRF_FIELD_NAME } from "@/lib/constants";
 import { isAdminTestingEnabled } from "@/lib/testing-tools";
 
 type NavItem = {
@@ -36,6 +38,7 @@ export async function AdminShell({
   children: React.ReactNode;
 }) {
   const branding = await getBrandingSettings();
+  const csrfToken = await getCurrentCsrfToken();
   const adminConsoleItems =
     admin.role === AdminRole.SUPER_ADMIN
       ? [
@@ -101,6 +104,7 @@ export async function AdminShell({
             {admin.email}
           </div>
           <form action="/api/admin/auth/logout" method="post" style={{ marginTop: 14 }}>
+            <input type="hidden" name={CSRF_FIELD_NAME} value={csrfToken} />
             <button className="button-secondary" style={{ width: "100%" }} type="submit">
               Sign out
             </button>

@@ -1,10 +1,10 @@
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
 import { Admin, AdminRole } from "@prisma/client";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { CSRF_COOKIE_NAME, CSRF_FIELD_NAME, CSRF_HEADER_NAME, SESSION_COOKIE_NAME } from "@/lib/constants";
 import { hashPassword as hashPasswordValue, verifyPassword as verifyPasswordValue } from "@/lib/passwords";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/utils";
@@ -20,7 +20,7 @@ function hashToken(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function generateSessionToken() {
+function generateSecurityToken() {
   return randomBytes(48).toString("base64url");
 }
 
@@ -126,7 +126,7 @@ export async function issueAdminSession(params: {
   ipAddress: string | null;
   userAgent: string | null;
 }) {
-  const sessionToken = generateSessionToken();
+  const sessionToken = generateSecurityToken();
   const tokenHash = hashToken(sessionToken);
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000);
 
@@ -154,6 +154,7 @@ export async function issueAdminSession(params: {
   });
 
   await setSessionCookie(sessionToken);
+  await setCsrfCookie(generateSecurityToken());
 }
 
 export async function setSessionCookie(token: string) {
@@ -170,6 +171,7 @@ export async function setSessionCookie(token: string) {
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(CSRF_COOKIE_NAME);
 }
 
 export async function revokeSessionToken(token: string | null | undefined) {
@@ -201,7 +203,7 @@ export async function revokeAdminSessions(adminId: string) {
 }
 
 export async function createAdminPasswordResetToken(adminId: string) {
-  const token = generateSessionToken();
+  const token = generateSecurityToken();
   const tokenHash = hashToken(token);
   const expiresAt = new Date(Date.now() + PASSWORD_RESET_MAX_AGE_MS);
 
@@ -227,6 +229,53 @@ export async function createAdminPasswordResetToken(adminId: string) {
   });
 
   return { token, expiresAt };
+}
+
+export async function setCsrfCookie(token: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(CSRF_COOKIE_NAME, token, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+}
+
+function safeTokenEquals(left: string | null | undefined, right: string | null | undefined) {
+  if (!left || !right) {
+    return false;
+  }
+
+  const leftBuffer = Buffer.from(left);
+  const rightBuffer = Buffer.from(right);
+
+  return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer);
+}
+
+export function assertCsrfTokenPair(cookieToken: string | null | undefined, submittedToken: string | null | undefined) {
+  if (!safeTokenEquals(cookieToken, submittedToken)) {
+    throw new Error("Invalid CSRF token.");
+  }
+}
+
+export async function getCurrentCsrfToken() {
+  const cookieStore = await cookies();
+  const headerStore = await headers();
+  return cookieStore.get(CSRF_COOKIE_NAME)?.value ?? headerStore.get(CSRF_HEADER_NAME) ?? "";
+}
+
+export async function assertServerActionCsrfToken(formData: FormData) {
+  const cookieStore = await cookies();
+  const headerStore = await headers();
+  assertCsrfTokenPair(
+    cookieStore.get(CSRF_COOKIE_NAME)?.value ?? headerStore.get(CSRF_HEADER_NAME),
+    String(formData.get(CSRF_FIELD_NAME) ?? ""),
+  );
+}
+
+export function getSubmittedCsrfToken(request: Request) {
+  return request.headers.get(CSRF_HEADER_NAME);
 }
 
 export async function getAdminPasswordResetTokenRecord(token: string) {

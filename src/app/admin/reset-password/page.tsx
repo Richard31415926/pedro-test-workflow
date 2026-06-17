@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { getAdminPasswordResetTokenRecord } from "@/lib/auth";
+import { assertServerActionCsrfToken, getAdminPasswordResetTokenRecord, getCurrentCsrfToken } from "@/lib/auth";
+import { CSRF_FIELD_NAME } from "@/lib/constants";
 import { resetAdminPassword } from "@/lib/services/admin-password-resets";
 import { adminResetPasswordSchema } from "@/lib/validation";
 
@@ -18,6 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
   const token = typeof params.token === "string" ? params.token : "";
   const error = params.error;
   const status = params.status;
+  const csrfToken = await getCurrentCsrfToken();
 
   const record = token ? await getAdminPasswordResetTokenRecord(token) : null;
   const isValidToken =
@@ -27,6 +29,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
     "use server";
 
     try {
+      await assertServerActionCsrfToken(formData);
       const body = adminResetPasswordSchema.parse({
         token: String(formData.get("token") ?? ""),
         password: String(formData.get("password") ?? ""),
@@ -74,6 +77,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
         </div>
       ) : (
         <form className="stack" action={resetPasswordAction}>
+          <input type="hidden" name={CSRF_FIELD_NAME} value={csrfToken} />
           <input name="token" type="hidden" value={token} />
           <div className="field">
             <label htmlFor="password">New password</label>

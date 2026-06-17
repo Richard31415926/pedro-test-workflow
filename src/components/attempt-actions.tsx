@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 export function AttemptActions({
   attemptId,
   canGenerateCertificate,
@@ -24,7 +26,7 @@ export function AttemptActions({
     setMessage(null);
 
     startTransition(async () => {
-      const response = await fetch(path, { method: "POST" });
+      const response = await adminFetch(path, { method: "POST" });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
 
       if (!response.ok) {

@@ -4,6 +4,7 @@
 node_modules
 storage
 test-results
+security-reports
 docs
 *.zip
 *.xlsx

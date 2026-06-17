@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
 import { ITEMS_PER_PAPER, PAPERS_PER_TEST } from "@/lib/constants";
 
 type TestItemInput = {
@@ -128,7 +129,7 @@ export function TestVersionEditor({
     const formData = new FormData();
     formData.set("file", file);
 
-    const response = await fetch(`/api/admin/test-papers/${paper.id}/reference-upload`, {
+    const response = await adminFetch(`/api/admin/test-papers/${paper.id}/reference-upload`, {
       method: "POST",
       body: formData,
     });
@@ -159,7 +160,7 @@ export function TestVersionEditor({
     setSuccess(null);
 
     startTransition(async () => {
-      const response = await fetch(endpoint, {
+      const response = await adminFetch(endpoint, {
         method: mode === "create" ? "POST" : "PUT",
         headers: {
           "Content-Type": "application/json",

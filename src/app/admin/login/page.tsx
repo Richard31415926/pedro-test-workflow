@@ -4,14 +4,17 @@ import Link from "next/link";
 
 import {
   assertAdminLoginAllowed,
+  assertServerActionCsrfToken,
   authenticateAdmin,
   clearAdminLoginThrottle,
   getClientIpAddress,
   getCurrentAdmin,
+  getCurrentCsrfToken,
   getRequestUserAgent,
   issueAdminSession,
   registerFailedAdminLogin,
 } from "@/lib/auth";
+import { CSRF_FIELD_NAME } from "@/lib/constants";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 
 type AdminLoginPageProps = {
@@ -29,6 +32,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
 
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const error = resolvedSearchParams?.error;
+  const csrfToken = await getCurrentCsrfToken();
 
   async function loginAction(formData: FormData) {
     "use server";
@@ -39,6 +43,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
     const email = String(formData.get("email") ?? "");
 
     try {
+      await assertServerActionCsrfToken(formData);
       await assertAdminLoginAllowed(email, ipAddress);
       const admin = await authenticateAdmin(
         email,
@@ -79,6 +84,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
         </div>
       </div>
       <form className="stack" action={loginAction}>
+        <input type="hidden" name={CSRF_FIELD_NAME} value={csrfToken} />
         <div className="field">
           <label htmlFor="email">Email</label>
           <input

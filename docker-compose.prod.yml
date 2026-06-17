@@ -71,6 +71,8 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/pedro_workflow?schema=public
       NODE_ENV: production
       WORKER_CONCURRENCY: 2
+    healthcheck:
+      disable: true
     volumes:
       - storage_data:/app/storage
     logging:

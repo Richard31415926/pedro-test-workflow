@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
+import { adminFetch } from "@/lib/client/csrf";
 import {
   ADMIN_TESTING_LANGUAGES,
   AdminTestingLanguage,
@@ -31,7 +32,7 @@ export function TestingScenarioPanel({
     setError(null);
 
     try {
-      const response = await fetch("/api/admin/testing/scenarios", {
+      const response = await adminFetch("/api/admin/testing/scenarios", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

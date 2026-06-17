@@ -1,4 +1,7 @@
 export const SESSION_COOKIE_NAME = "pedro_admin_session";
+export const CSRF_COOKIE_NAME = "pedro_csrf_token";
+export const CSRF_HEADER_NAME = "x-csrf-token";
+export const CSRF_FIELD_NAME = "csrfToken";
 export const MAX_TEST_ATTEMPTS = 2;
 export const PAPERS_PER_TEST = 5;
 export const ITEMS_PER_PAPER = 11;

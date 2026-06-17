@@ -22,33 +22,40 @@
     "certificate:build-template": "python3 scripts/certificates/build_deployable_certificate_template.py"
   },
   "dependencies": {
-    "@prisma/client": "^6.6.0",
+    "@e965/xlsx": "^0.20.3",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
-    "fast-xml-parser": "^5.5.9",
+    "fast-xml-parser": "^5.8.0",
     "jose": "^6.0.11",
     "jszip": "^3.10.1",
-    "next": "^15.3.0",
-    "nodemailer": "^8.0.4",
+    "next": "^15.5.19",
+    "nodemailer": "^8.0.11",
     "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "resend": "^6.9.4",
+    "resend": "^6.12.4",
     "server-only": "^0.0.1",
-    "xlsx": "^0.18.5",
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@types/autocannon": "^7.12.7",
     "@types/node": "^22.13.14",
-    "@types/nodemailer": "^7.0.11",
+    "@types/nodemailer": "^7.0.12",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
-    "autocannon": "^8.0.0",
     "eslint": "^9.22.0",
-    "eslint-config-next": "^15.3.0",
-    "prisma": "^6.6.0",
+    "eslint-config-next": "^15.5.19",
+    "prisma": "^6.19.3",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
+  },
+  "overrides": {
+    "postcss": "8.5.10",
+    "minimatch@3.1.5": {
+      "brace-expansion": "1.1.15"
+    },
+    "minimatch@10.2.4": {
+      "brace-expansion": "5.0.6"
+    }
   }
 }

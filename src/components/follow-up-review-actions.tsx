@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 export function FollowUpReviewActions({ followUpId }: { followUpId: string }) {
   const router = useRouter();
   const [adminNotes, setAdminNotes] = useState("");
@@ -15,7 +17,7 @@ export function FollowUpReviewActions({ followUpId }: { followUpId: string }) {
     setMessage(null);
 
     startTransition(async () => {
-      const response = await fetch(`/api/admin/follow-ups/${followUpId}/${action}`, {
+      const response = await adminFetch(`/api/admin/follow-ups/${followUpId}/${action}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

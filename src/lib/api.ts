@@ -83,6 +83,8 @@ export function handleApiError(error: unknown) {
           ? 401
         : error.message === "Untrusted request origin."
           ? 403
+        : error.message === "Invalid CSRF token."
+          ? 403
           : error.message === "Insufficient permissions."
             ? 403
             : error.message === "Too many requests. Please try again later."

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 type TemplateValue = {
   id: string;
   name: string;
@@ -30,7 +32,7 @@ export function EmailTemplateEditor({
     setSuccess(null);
 
     startTransition(async () => {
-      const response = await fetch(`/api/admin/email-templates/${template.id}`, {
+      const response = await adminFetch(`/api/admin/email-templates/${template.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

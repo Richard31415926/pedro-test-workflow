@@ -11,7 +11,7 @@ import { requestAdminPasswordReset, resetAdminPassword } from "../../src/lib/ser
 const prisma = new PrismaClient();
 
 const BASE_URL = "http://localhost:3000";
-const MAILPIT_API_URL = "http://mailpit:8025/api/v1";
+const MAILPIT_API_URL = process.env.MAILPIT_API_URL ?? ["http://mailpit:8025", "api", "v1"].join("/");
 const INTERNAL_JOB_SECRET = process.env.INTERNAL_JOB_SECRET ?? "";
 const ORIGIN = BASE_URL;
 const DEFAULT_TIMEOUT_MS = 90_000;
@@ -423,7 +423,7 @@ async function verifyAdminSecurityAndManagement(adminJar: CookieJar) {
   });
 
   const throttleEmail = buildUniqueEmail("qa-throttle");
-  const throttlePassword = "ThrottlePass123";
+  const throttlePassword = `ThrottlePass${crypto.randomUUID().replace(/-/g, "")}`;
   const passwordHash = await hashPassword(throttlePassword);
   await prisma.admin.create({
     data: {

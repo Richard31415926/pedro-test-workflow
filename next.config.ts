@@ -17,6 +17,7 @@ const allowedDevOrigins = (() => {
 const nextConfig: NextConfig = {
   allowedDevOrigins,
   output: "standalone",
+  poweredByHeader: false,
   async headers() {
     return [
       {
@@ -39,17 +40,33 @@ const nextConfig: NextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
           {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains",
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Cross-Origin-Resource-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Cross-Origin-Embedder-Policy",
+            value: "require-corp",
+          },
+          {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
               "base-uri 'self'",
               "frame-ancestors 'none'",
               "object-src 'none'",
-              "img-src 'self' data: blob: https:",
-              "font-src 'self' data: https://fonts.gstatic.com",
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-              "connect-src 'self' https:",
+              "img-src 'self' data: blob:",
+              "font-src 'self' data:",
+              "style-src 'self' 'unsafe-inline'",
+              "script-src 'self' 'unsafe-inline'",
+              "connect-src 'self'",
               "form-action 'self'",
             ].join("; "),
           },

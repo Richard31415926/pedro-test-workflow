@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 export function ApproveEmailButton({
   emailId,
   retry = false,
@@ -27,7 +29,7 @@ export function ApproveEmailButton({
           startTransition(async () => {
             setError(null);
             setMessage(null);
-            const response = await fetch(`/api/admin/emails/${emailId}/approve-and-send`, {
+            const response = await adminFetch(`/api/admin/emails/${emailId}/approve-and-send`, {
               method: "POST",
             });
             const payload = (await response.json().catch(() => null)) as { error?: string } | null;

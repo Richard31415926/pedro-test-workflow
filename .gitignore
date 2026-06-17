@@ -8,6 +8,7 @@ coverage
 ~$*
 *.tsbuildinfo
 test-results
+security-reports/
 storage
 public/email-assets
 public/reference-materials

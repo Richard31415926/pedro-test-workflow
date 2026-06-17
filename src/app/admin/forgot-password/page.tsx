@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { assertServerActionCsrfToken, getCurrentCsrfToken } from "@/lib/auth";
+import { CSRF_FIELD_NAME } from "@/lib/constants";
 import { adminForgotPasswordSchema } from "@/lib/validation";
 import { requestAdminPasswordReset } from "@/lib/services/admin-password-resets";
 
@@ -15,11 +17,13 @@ export default async function ForgotPasswordPage({ searchParams }: ForgotPasswor
   const params = (await searchParams) ?? {};
   const status = params.status;
   const error = params.error;
+  const csrfToken = await getCurrentCsrfToken();
 
   async function requestResetAction(formData: FormData) {
     "use server";
 
     try {
+      await assertServerActionCsrfToken(formData);
       const body = adminForgotPasswordSchema.parse({
         email: String(formData.get("email") ?? ""),
       });
@@ -39,6 +43,7 @@ export default async function ForgotPasswordPage({ searchParams }: ForgotPasswor
         </div>
       </div>
       <form className="stack" action={requestResetAction}>
+        <input type="hidden" name={CSRF_FIELD_NAME} value={csrfToken} />
         <div className="field">
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="email" required />

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { adminFetch } from "@/lib/client/csrf";
+
 type ActionConfig = {
   label: string;
   templateKey: string;
@@ -25,7 +27,7 @@ export function RaterInvitationActions({
     setMessage(null);
 
     startTransition(async () => {
-      const response = await fetch(`/api/admin/candidates/${candidateId}/generate-rater-invitation`, {
+      const response = await adminFetch(`/api/admin/candidates/${candidateId}/generate-rater-invitation`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

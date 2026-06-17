@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { TestAttemptType, YesNoAnswer } from "@prisma/client";
-import * as XLSX from "xlsx";
+import * as XLSX from "@e965/xlsx";
 
 import { ITEMS_PER_PAPER } from "@/lib/constants";
 import { getPaperReferenceUrl } from "@/lib/reference-materials";

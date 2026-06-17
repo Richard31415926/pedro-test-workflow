@@ -1,10 +1,17 @@
+import { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 
-import { clearSessionCookie, getCurrentAdmin, revokeSessionToken } from "@/lib/auth";
-import { SESSION_COOKIE_NAME } from "@/lib/constants";
+import { assertCsrfTokenPair, clearSessionCookie, getCurrentAdmin, revokeSessionToken } from "@/lib/auth";
+import { CSRF_COOKIE_NAME, CSRF_FIELD_NAME, SESSION_COOKIE_NAME } from "@/lib/constants";
 import { logWorkflowEvent } from "@/lib/services/workflow";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  const formData = await request.formData();
+  assertCsrfTokenPair(
+    request.cookies.get(CSRF_COOKIE_NAME)?.value,
+    String(formData.get(CSRF_FIELD_NAME) ?? ""),
+  );
+
   const admin = await getCurrentAdmin();
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
