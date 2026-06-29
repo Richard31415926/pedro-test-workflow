@@ -111,6 +111,8 @@ services:
       FILEMAKER_PASSWORD: ""
       FILEMAKER_API_VERSION: vLatest
       FILEMAKER_FIELD_MAP_JSON: ""
+    healthcheck:
+      disable: true
     volumes:
       - storage_demo_data:/app/storage
 

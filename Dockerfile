@@ -20,6 +20,8 @@ COPY --chown=node:node package.json package-lock.json tsconfig.json ./
 COPY --chown=node:node --from=builder /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/public ./public
 COPY --chown=node:node --from=builder /app/.next ./.next
+COPY --chown=node:node --from=builder /app/public ./.next/standalone/public
+COPY --chown=node:node --from=builder /app/.next/static ./.next/standalone/.next/static
 COPY --chown=node:node --from=builder /app/prisma ./prisma
 COPY --chown=node:node --from=builder /app/scripts ./scripts
 COPY --chown=node:node --from=builder /app/src ./src
