@@ -32,6 +32,27 @@ body {
   font-family: var(--font-sans);
 }
 
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.site-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.site-footer {
+  padding: 14px 28px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.74);
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -51,7 +72,7 @@ main {
 .app-shell {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 .sidebar {

@@ -27,7 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${sans.variable} ${mono.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${mono.variable}`}>
+        <div className="site-frame">{children}</div>
+        <footer className="site-footer">Student project designed and implemented by Quchen Yu for PEDro.</footer>
+      </body>
     </html>
   );
 }
