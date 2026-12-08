@@ -1,0 +1,93 @@
+name: pedro
+
+x-runtime: &runtime
+  image: ${PEDRO_IMAGE:?Set PEDRO_IMAGE}
+  environment:
+    NODE_ENV: production
+    NODE_OPTIONS: --max-old-space-size=256
+    PORT: 3000
+    APP_BASE_URL: https://${PEDRO_DOMAIN:?Set PEDRO_DOMAIN}
+    DATABASE_URL: postgresql://pedro:${PEDRO_DB_PASSWORD:?Set PEDRO_DB_PASSWORD}@portfolio-postgres:5432/pedro?schema=public
+    ADMIN_SESSION_SECRET: ${PEDRO_SESSION_SECRET:?Set PEDRO_SESSION_SECRET}
+    INTERNAL_JOB_SECRET: ${PEDRO_JOB_SECRET:?Set PEDRO_JOB_SECRET}
+    ENABLE_ADMIN_TESTING_TOOLS: "true"
+    MAIL_PROVIDER: mailpit
+    MAIL_FROM: PEDro Demo <pedro@example.test>
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    CANDIDATE_EMAIL_DELIVERY_MODE: admin_forward
+    CANDIDATE_EMAIL_FORWARD_INBOX: pedro@example.test
+    ADMIN_NOTIFICATION_EMAILS: ""
+  networks: [data, mail]
+  volumes:
+    - storage:/app/storage
+  mem_limit: 448m
+  cpus: 0.50
+  security_opt: [no-new-privileges:true]
+
+services:
+  init:
+    <<: *runtime
+    environment:
+      DATABASE_URL: postgresql://pedro:${PEDRO_DB_PASSWORD}@portfolio-postgres:5432/pedro?schema=public
+      SEED_ADMIN_EMAIL: demo-admin@example.test
+      SEED_ADMIN_PASSWORD: ${PEDRO_ADMIN_PASSWORD:?Set PEDRO_ADMIN_PASSWORD}
+      SEED_ADMIN_NAME: PEDro Demo Admin
+    networks: [data]
+    command:
+      - sh
+      - -ec
+      - |
+        ./node_modules/.bin/prisma migrate deploy
+        if [ ! -f /app/storage/.demo-seeded ]; then
+          npm run db:seed -- --demo
+          touch /app/storage/.demo-seeded
+        fi
+    healthcheck:
+      disable: true
+
+  app:
+    <<: *runtime
+    restart: unless-stopped
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    networks:
+      data:
+      mail:
+      edge:
+        aliases: [pedro-web]
+
+  worker:
+    <<: *runtime
+    restart: unless-stopped
+    command: [npm, run, worker]
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 352m
+    healthcheck:
+      disable: true
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    networks: [mail]
+    environment:
+      MP_MAX_MESSAGES: 100
+    mem_limit: 96m
+    cpus: 0.15
+    security_opt: [no-new-privileges:true]
+
+networks:
+  edge:
+    external: true
+    name: portfolio-edge
+  data:
+    external: true
+    name: portfolio-data
+  mail:
+    internal: true
+
+volumes:
+  storage:

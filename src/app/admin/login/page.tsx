@@ -91,8 +91,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
             id="email"
             name="email"
             type="email"
-            autoComplete="email"
-            defaultValue="admin@example.com"
+            autoComplete="username"
             required
           />
         </div>
@@ -103,7 +102,6 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
             name="password"
             type="password"
             autoComplete="current-password"
-            defaultValue="ChangeMe123!"
             required
           />
         </div>

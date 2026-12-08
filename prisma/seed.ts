@@ -1,11 +1,13 @@
 import "dotenv/config";
 
 import { randomBytes } from "node:crypto";
+import { TestAttemptType } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/passwords";
 import { EMAIL_TEMPLATE_KEYS } from "@/lib/constants";
 import { loadSeedVersionsFromWorkbook } from "@/lib/workbook-import";
+import { createTestVersion } from "@/lib/services/test-versions";
 
 function token() {
   return randomBytes(24).toString("hex");
@@ -346,9 +348,36 @@ async function seedSampleInvitation(adminId: string) {
   });
 }
 
+async function seedDemoTestVersions(adminId: string) {
+  for (const language of ["English", "Portuguese"]) {
+    for (const attemptType of [TestAttemptType.FIRST_TEST, TestAttemptType.SECOND_TEST]) {
+      const testNumber = attemptType === TestAttemptType.FIRST_TEST ? 1 : 2;
+      const name = `${language} Demo Test ${testNumber}`;
+      const existing = await prisma.testVersion.findFirst({ where: { name, attemptType } });
+      if (!existing) {
+        await createTestVersion({
+          name,
+          language,
+          attemptType,
+          description: "Synthetic questions and answers for the hosted workflow demonstration.",
+          isActive: true,
+        }, adminId);
+      }
+    }
+  }
+}
+
 async function main() {
+  const demo = process.argv.includes("--demo");
+  if (demo && (!process.env.SEED_ADMIN_EMAIL || !process.env.SEED_ADMIN_PASSWORD)) {
+    throw new Error("The hosted demo requires explicit admin credentials.");
+  }
   const admin = await seedAdmin();
   await seedEmailTemplates(admin.id);
+  if (demo) {
+    await seedDemoTestVersions(admin.id);
+    return;
+  }
   await seedTestVersions(admin.id);
   await seedSampleInvitation(admin.id);
 }
